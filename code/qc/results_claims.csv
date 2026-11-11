@@ -1,0 +1,16 @@
+id,section,raised_by,quantity,relation,manuscript,decimals,check
+TE-01,Results/Behaviour,PI 2026-10-22,mean_low,eq,5.7,1,qc_tracking_error
+TE-02,Results/Behaviour,PI 2026-10-22,sd_low,eq,1.2,1,qc_tracking_error
+TE-03,Results/Behaviour,PI 2026-10-22,mean_med,eq,6.1,1,qc_tracking_error
+TE-04,Results/Behaviour,PI 2026-10-22,sd_med,eq,1.6,1,qc_tracking_error
+TE-05,Results/Behaviour,PI 2026-10-22,mean_high,eq,6.2,1,qc_tracking_error
+TE-06,Results/Behaviour,PI 2026-10-22,sd_high,eq,1.4,1,qc_tracking_error
+TE-07,Results/Behaviour,PI 2026-10-22,anova_df2,eq,26,0,qc_tracking_error
+TE-08,Results/Behaviour,PI 2026-10-22,anova_F,eq,4.95,2,qc_tracking_error
+TE-09,Results/Behaviour,PI 2026-10-22,anova_p,eq,0.015,3,qc_tracking_error
+TE-10,Results/Behaviour,PI 2026-10-22,p_holm_low_med,eq,0.024,3,qc_tracking_error
+TE-11,Results/Behaviour,PI 2026-10-22,p_holm_low_high,eq,0.060,3,qc_tracking_error
+TE-12,Results/Behaviour,PI 2026-10-22,n_high_gt_low,eq,10,0,qc_tracking_error
+TE-13,Results/Behaviour,PI 2026-10-22,cluster_start_pct,eq,50,0,qc_tracking_error
+TE-14,Results/Behaviour,PI 2026-10-22,cluster_end_pct,eq,68,0,qc_tracking_error
+TE-15,Results/Behaviour,PI 2026-10-22,cluster_p,lt,0.001,3,qc_tracking_error
