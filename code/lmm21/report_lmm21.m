@@ -107,6 +107,24 @@ txt{end+1} = sprintf('  widest interval end, %-10s %.4f rating points per dB', .
     S.spec, S.maxAbsCI_dB);
 txt{end+1} = sprintf('  widest interval end, %-10s %.4f rating points per SD', ...
     S.boundSpec, S.maxAbsCI);
+
+% What the bound means for the rating. A slope per SD of band power is set
+% against the trial-to-trial scatter of the rating that the model leaves
+% unexplained (its residual SD), not against the Low to High rise, which
+% physical demand already explains. A feature at its interval bound b, in a
+% model with residual SD s, explains at most b^2 / (b^2 + s^2) of that
+% residual variance (the feature has unit variance within participant).
+Fz    = results.featureAll(string(results.featureAll.Spec) == string(S.boundSpec) ...
+    & results.featureAll.Converged, :);
+share = Fz.MaxAbsCI.^2 ./ (Fz.MaxAbsCI.^2 + Fz.ResidualSD.^2);
+[shareMax, iMax] = max(share);
+fprintf('Residual-variance share at the bound: max %.2f%% (%s)\n', ...
+    100 * shareMax, Fz.Feature(iMax));
+txt{end+1} = sprintf('  residual SD of the rating, %-4s %.2f to %.2f rating points', ...
+    S.boundSpec, min(Fz.ResidualSD), max(Fz.ResidualSD));
+txt{end+1} = sprintf(['  largest share of residual variance at the bound  %.2f%% ' ...
+    '(%s, bound %.4f, residual SD %.3f)'], 100 * shareMax, Fz.Feature(iMax), ...
+    Fz.MaxAbsCI(iMax), Fz.ResidualSD(iMax));
 txt{end+1} = '';
 
 % =========================================================================
@@ -115,20 +133,17 @@ txt{end+1} = repmat('-', 1, 74);
 txt{end+1} = sprintf(['  Results: "no cortical cluster contributed ... ' ...
     '(all $q \\geq %.2f$;'], S.minQ);
 txt{end+1} = sprintf('  uncorrected $p \\geq %.2f$)".', S.minP);
-txt{end+1} = sprintf(['  Discussion: the widest interval reaches +/- %.2f ' ...
-    'rating points per'], S.maxAbsCI);
-txt{end+1} = ['  within-participant SD. The Low to High rise in the rating it ' ...
-    'is set against is'];
-txt{end+1} = ['  NOT computed here. Take it from RUN_RESULTS_BEHAVIOUR and ' ...
-    'check it before the'];
-txt{end+1} = '  number goes into the manuscript.';
+txt{end+1} = sprintf(['  Results: the widest interval reaches %.2f ' ...
+    'rating points per within-participant'], S.maxAbsCI);
+txt{end+1} = sprintf(['  SD, at most %.1f%% of the residual trial-to-trial ' ...
+    'variance of the rating.'], 100 * shareMax);
 txt{end+1} = '';
 txt{end+1} = '  The family is the SEVEN CLUSTERS, not 21 features. The Methods';
 txt{end+1} = '  sentence has to say so, and the 21 must not be described as tested.';
 txt{end+1} = '';
 txt{end+1} = ['  The bound is quoted from spec "' char(S.boundSpec) '", where ' ...
     'the feature is z scored,'];
-txt{end+1} = '  because a bound in dB has no scale to set the rating rise against.';
+txt{end+1} = '  because a slope per dB has no scale to set against the rating scatter.';
 txt{end+1} = '';
 txt{end+1} = '  The bound is on the feature AS MEASURED. Single-trial band power is';
 txt{end+1} = '  noisy, and measurement error attenuates a slope towards zero, so the';
