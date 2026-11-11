@@ -43,6 +43,11 @@ addpath(fullfile(fileparts(fileparts(thisFile)), 'config'));
 cfg = kneeexo_config();
 add_code_paths(cfg);
 p   = ersp_params();
+% Same scales for both clusters, so the hemispheres can be compared.
+% Set both to 'perCluster' to restore the per-cluster scales.
+p.plot.climMode     = 'sharedMax';   % ERSP colour limits (widest of the two)
+p.plot.bandYLimMode = 'shared';      % band-power y limits
+p.plot.bandYLimFixed = [-2 2];       % [] = automatic (was +-2.5)
 p.bandStats.familyFile = fullfile(cfg.figures, 'band_pvalue_family.mat');
 
 if ~exist('ALLEEG', 'var')

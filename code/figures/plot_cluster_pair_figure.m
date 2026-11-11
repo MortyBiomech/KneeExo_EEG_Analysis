@@ -88,6 +88,56 @@ function plot_cluster_pair_figure(data, p, outputPath, baseName, windowName)
 
     p = resolve_band_significance_threshold(p, {data.s});
 
+    % ERSP colour limits shared across blocks when p.plot.climMode is
+    % 'shared' (see ersp_params.m); empty means each block sets its own.
+    p.plot.climShared = [];
+    climMode = 'perCluster';
+    if isfield(p.plot, 'climMode'), climMode = lower(p.plot.climMode); end
+    switch climMode
+        case 'shared'
+            allMeans = arrayfun(@(d) reshape(d.s.erspdata.mean, 1, []), data, ...
+                'UniformOutput', false);
+            p.plot.climShared = symmetric_color_limits([allMeans{:}], p);
+        case 'sharedmax'
+            own = arrayfun(@(d) max(symmetric_color_limits(d.s.erspdata.mean, p)), data);
+            p.plot.climShared = [-max(own), max(own)];
+        case 'percluster'
+        otherwise
+            error('plot_cluster_pair_figure:BadClimMode', ...
+                'Unknown p.plot.climMode ''%s''.', p.plot.climMode);
+    end
+    if ~isempty(p.plot.climShared)
+        fprintf('ERSP colour limits shared across clusters (%s): [%g %g] dB\n', ...
+            climMode, p.plot.climShared);
+    end
+
+    % Band-power y limits shared across blocks when p.plot.bandYLimMode is
+    % 'shared': the widest per-block limits, i.e. shared_band_ylimits over
+    % every block's bands together.
+    p.plot.bandYLimShared = {};
+    if isfield(p.plot, 'bandYLimMode') && strcmpi(p.plot.bandYLimMode, 'shared')
+        [yl, yt] = shared_band_ylimits([data.bandStats]);
+        if isfield(p.plot, 'bandYLimFixed') && ~isempty(p.plot.bandYLimFixed)
+            yl = p.plot.bandYLimFixed;
+            yt = [yl(1) 0 yl(2)];
+            peak = 0;
+            for d = data
+                for b = d.bandStats
+                    peak = max([peak; abs(b.groupMean(:) + b.groupSEM(:)); ...
+                        abs(b.groupMean(:) - b.groupSEM(:))]);
+                end
+            end
+            fprintf('Band-power y limits fixed at [%g %g] dB; largest |mean +- SEM| = %.2f dB\n', ...
+                yl, peak);
+            if peak > max(abs(yl))
+                warning('plot_cluster_pair_figure:BandClipped', ...
+                    'Band-power traces reach %.2f dB and will be clipped by the fixed limits.', peak);
+            end
+        end
+        p.plot.bandYLimShared = {yl, yt};
+        fprintf('Band-power y limits shared across clusters: [%g %g] dB\n', yl);
+    end
+
     L = build_figure3_layout(p);
     widthIn  = L.figWidthMM  * p.plot.mmToInch;
     heightIn = L.figHeightMM * p.plot.mmToInch;
@@ -1005,7 +1055,12 @@ function render_ersp_row(fig, L, region, rowSpec, s, p)
     panelTitles = [strrep(p.design.legend, ' Pressure', ''), ...
         {sprintf('RM-ANOVA (p<%g)', s.alpha)}];
     panelData   = [s.erspdata.mean(:)', {double(s.condMask{1,1})}];
-    colorLimits = symmetric_color_limits(s.erspdata.mean, p);
+    if isfield(p.plot, 'climShared') && ~isempty(p.plot.climShared)
+        colorLimits = p.plot.climShared;
+    else
+        colorLimits = symmetric_color_limits(s.erspdata.mean, p);
+    end
+    fprintf('  %s: ERSP colour limits [%g %g] dB\n', s.name, colorLimits);
     nPanel = numel(panelTitles);
 
     panelTitleRowMM = 4;
@@ -1079,10 +1134,11 @@ function render_ersp_row(fig, L, region, rowSpec, s, p)
         % the panel. This is what the parieto-occipital figure shows;
         % the sensorimotor one has a mask and never reaches this branch.
         if ci == nPanel && ~any(panelData{ci}(:))
-            text(axesHandles(ci), 0.5, 0.5, 'no significant clusters', ...
+            text(axesHandles(ci), 0.5, 0.5, 'No significant cluster', ...
                 'Units', 'normalized', 'HorizontalAlignment', 'center', ...
                 'VerticalAlignment', 'middle', 'FontName', p.plot.fontName, ...
-                'FontSize', p.plot.tickFontSize, 'Color', [0.35 0.35 0.35]);
+                'FontSize', p.plot.tickFontSize, 'FontAngle', 'italic', ...
+                'Color', [0.35 0.35 0.35]);
         end
 
         if ci == 1
@@ -1139,7 +1195,7 @@ function mainGeom = render_band_power_row(fig, L, region, rowSpec, s, bandStats,
     panelTitleRowMM = 4;    % no event-label row here -- FlxS/FlxE-ExtS/ExtE
                              % are only drawn on the ERSP row above (your
                              % call: the band-power row doesn't need them)
-    stripGapMM    = 1;      % gap between the main axes and its strip
+    stripGapMM    = p.plot.bandStripGapMM;   % gap between the main axes and its strip (ersp_params)
     stripHeightMM = 5;      % the eta-squared strip, small on purpose --
                              % Figure 2's is about a fifth of its main axes
     xTickRowMM  = 3;
@@ -1169,7 +1225,12 @@ function mainGeom = render_band_power_row(fig, L, region, rowSpec, s, bandStats,
     % they don't sit flush against the box edges, was the actual fix
     % (increasing the ylim's padding alone doesn't change how many ticks
     % MATLAB draws into that same short axes).
-    [bandYLim, bandYTick] = shared_band_ylimits(bandStats);
+    if isfield(p.plot, 'bandYLimShared') && ~isempty(p.plot.bandYLimShared)
+        [bandYLim, bandYTick] = p.plot.bandYLimShared{:};
+    else
+        [bandYLim, bandYTick] = shared_band_ylimits(bandStats);
+    end
+    fprintf('  %s: band-power y limits [%g %g] dB\n', s.name, bandYLim);
 
     eventTimes    = [s.allTimes(1), s.eventTimes(2), s.allTimes(end)];
     mainTopMM     = region.topMM + topMarginMM;

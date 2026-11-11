@@ -53,6 +53,15 @@ cfg = kneeexo_config();
 add_code_paths(cfg);
 p   = ersp_params();
 p.bandStats.familyFile = fullfile(cfg.figures, 'band_pvalue_family.mat');
+% One ERSP colour scale for both clusters, the wider of the two per-cluster
+% limits (+-0.5 dB), as in Figure 3, so the two figures share one scale.
+% Set to 'perCluster' to restore the per-cluster limits.
+p.plot.climMode = 'sharedMax';
+% One band-power y range for both clusters (the wider of the two automatic
+% ranges), as in Figure 3. Set a fixed range in p.plot.bandYLimFixed, e.g.
+% [-2 2] to match Figure 3 exactly; [] keeps it automatic.
+p.plot.bandYLimMode  = 'shared';
+p.plot.bandYLimFixed = [-2 2];   % as Figure 3; ticks at the limits and 0
 
 if ~exist('ALLEEG', 'var')
     eeglab;

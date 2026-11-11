@@ -402,6 +402,26 @@ function p = ersp_params()
     p.plot.climQuantile = 0.25;
     p.plot.climIqrScale = 1.5;
     p.plot.climRound    = 1;           % decimal places
+% How the limits are shared between the cluster blocks of one figure.
+%   'perCluster'  each block gets its own limits from its own values
+%                 (the original Figures 3 and 4)
+%   'shared'      one set of limits for every block, from the same rule
+%                 applied to all blocks' values pooled
+%   'sharedMax'   one set of limits for every block, the widest of the
+%                 per-block limits (no block saturates more than it would
+%                 on its own scale)
+% Override per figure in run_figure3.m / run_figure4.m.
+    p.plot.climMode = 'perCluster';
+% Band-power row y limits, same idea: 'perCluster' or 'shared' (the
+% widest of the per-block limits, so no shaded band clips).
+    p.plot.bandYLimMode = 'perCluster';
+% With bandYLimMode = 'shared', a fixed limit such as [-2 2] replaces the
+% automatic one (ticks at the limits and 0). Empty = automatic. A warning
+% is printed if any mean +- SEM trace would be clipped.
+    p.plot.bandYLimFixed = [];
+% Gap between each band-power axes and the eta^2 strip below it, mm.
+% Taken out of the band-power axes' height, which shrinks by the same amount.
+    p.plot.bandStripGapMM = 2.5;
 % File formats. Nat Comms accepted vector formats: .ai, .eps, .pdf,
 % .ps, .svg -- main figures should be one of these, not a raster
 % format. png is kept only for a quick on-screen check and must not
