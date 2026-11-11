@@ -868,7 +868,13 @@ fprintf(['Low: $%.2f \\pm %.2f^{\\circ}$; Medium: $%.2f \\pm %.2f^{\\circ}$; ' .
 fprintf('%s\n', repQ.latex);
 fprintf('High minus Low $%.2f^{\\circ}$ (%.1f\\%% of the Low mean), %d of %d\n', ...
     Qm(3)-Qm(1), 100*(Qm(3)-Qm(1))/Qm(1), nUp, nQ);
-fprintf('No pairwise comparison survives Holm (all $p > %.2f$)\n', min(pQ));
+nSigQ = sum(pQ < 0.05);
+if nSigQ == 0
+    fprintf('No pairwise comparison survives Holm (all $p > %.2f$)\n', min(pQ));
+else
+    fprintf('%d of %d pairwise comparisons survive Holm (smallest $p = %.3f$)\n', ...
+        nSigQ, numel(pQ), min(pQ));
+end
 for r = 2:height(lmeQ.Coefficients)
     fprintf('  %s: $%+.2f^{\\circ}$ [%.2f, %.2f]\n', ...
         lmeQ.Coefficients.Name{r}, lmeQ.Coefficients.Estimate(r), ciQ(r,1), ciQ(r,2));
@@ -883,8 +889,9 @@ fprintf('%s\n', repF.latex);
 fprintf('All pairwise $p %s$, paired $t$ tests, Holm-corrected\n\n', fmtP(max(pF)));
 
 for m = 1:4
-    fprintf('%s: %.2f-fold, all pairwise $p %s$\n', ...
-        muscleStats(m).name, muscleStats(m).fold, fmtP(max(muscleStats(m).p)));
+    fprintf('%s: %.2f-fold, Holm pairwise $p$ from %.3g to %.3g\n', ...
+        muscleStats(m).name, muscleStats(m).fold, ...
+        min(muscleStats(m).p), max(muscleStats(m).p));
 end
 fprintf('\n');
 
