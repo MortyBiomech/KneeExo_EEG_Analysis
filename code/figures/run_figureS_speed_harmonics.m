@@ -40,7 +40,7 @@ add_code_paths(cfg);
 CLUSTER = '';   % '' = left parieto-occipital (Figure5/); e.g. 'Right_Parieto_Occipital'
 OUT_NAME = 'figureS_speed_harmonics';
 
-S.font = 'Arial'; S.fsTick = 6; S.fsLab = 7; S.fsPanel = 8; S.lw = 0.5;
+S.font = 'Arial'; S.fsTick = 6; S.fsLab = 7; S.fsPanel = 8.2; S.lw = 0.5;
 S.xLabelGapMM = 2; S.yLabelGapMM = 2;
 colT = [0.29 0.25 0.63]; colA = [0.07 0.53 0.06]; colK = [0.45 0.45 0.45];
 figW = 18.0; figH = 7.0;                     % cm
@@ -90,7 +90,7 @@ rng(7, 'twister');
 % ---- a: second-harmonic share ----------------------------------------
 axA = axes(fig, 'Units', 'centimeters', 'Position', [L.left L.bottom L.wA L.h]);
 hold(axA, 'on');
-plot(axA, [0.4 numel(sigs)+0.6], [0.5 0.5], ':', 'Color', [0.5 0.5 0.5], 'LineWidth', 0.5);
+plot(axA, [0.4 numel(sigs)+0.6], [0.5 0.5], ':', 'Color', [0.5 0.5 0.5], 'LineWidth', 0.5, 'Tag', 'nc_frame');
 for g = 1:numel(sigs)
     dots(axA, g, share{g}, cols(g, :));
 end
@@ -103,7 +103,7 @@ axisTitles(axA, '', 'Second-harmonic share', S);
 % ---- b: lag behind knee speed ----------------------------------------
 axB = axes(fig, 'Units', 'centimeters', 'Position', [L.left+L.wA+L.gap L.bottom L.wB L.h]);
 hold(axB, 'on');
-plot(axB, [0.4 2.6], [0 0], ':', 'Color', [0.5 0.5 0.5], 'LineWidth', 0.5);
+plot(axB, [0.4 2.6], [0 0], ':', 'Color', [0.5 0.5 0.5], 'LineWidth', 0.5, 'Tag', 'nc_frame');
 dots(axB, 1, lag{1}, colT);
 dots(axB, 2, lag{2}, colA);
 set(axB, 'XLim', [0.4 2.6], 'XTick', 1:2, 'XTickLabel', {'\theta power', '\alpha power'}, ...
@@ -117,6 +117,7 @@ letterAt(fig, (L.left - 1.10) / figW, yLet, 'a', S);
 letterAt(fig, (L.left + L.wA + L.gap - 1.10) / figW, yLet, 'b', S);
 
 if ~exist(cfg.figures, 'dir'), mkdir(cfg.figures); end
+apply_nc_figure_style(fig);   % NC minimums: Arial, text >= 5 pt, lines >= 1 pt
 exportgraphics(fig, fullfile(cfg.figures, [OUT_NAME '.pdf']), 'ContentType', 'vector', ...
     'BackgroundColor', 'white');
 exportgraphics(fig, fullfile(cfg.figures, [OUT_NAME '.png']), 'Resolution', 600, ...
@@ -129,8 +130,8 @@ function dots(ax, x, v, col)
     v = v(isfinite(v));
     jit = (rand(numel(v), 1) - 0.5) * 0.24;
     scatter(ax, x - 0.08 + jit, v, 12, 'MarkerFaceColor', col, 'MarkerFaceAlpha', 0.55, ...
-        'MarkerEdgeColor', 'w', 'LineWidth', 0.35);
-    errorbar(ax, x + 0.24, mean(v), sem(v), 'k', 'LineWidth', 0.9, 'CapSize', 2.5, ...
+        'MarkerEdgeColor', 'w', 'LineWidth', 0.5, 'Tag', 'nc_keep_linewidth');   % as Figure 2
+    errorbar(ax, x + 0.24, mean(v), sem(v), 'k', 'LineWidth', 1.25, 'CapSize', 2.5, ...
         'Marker', 'o', 'MarkerSize', 3, 'MarkerFaceColor', 'k', 'MarkerEdgeColor', 'k');
 end
 

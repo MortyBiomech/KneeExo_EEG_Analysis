@@ -126,7 +126,7 @@ S.col       = [1 115 178; 222 143 5; 148 73 92]/255;   % Low, Medium, High
 S.font      = 'Arial';
 S.fsTick    = 6;
 S.fsLab     = 7;
-S.fsPanel   = 8;
+S.fsPanel   = 8.2;       % prints as 8.14 pt (the vector export rounds 8 pt down to 7.71 pt)
 S.fsEvent   = 4.5;
 S.fsStar    = 7;         % significance labels, which need to read at a
                          % glance; the event labels do not and are smaller
@@ -139,7 +139,8 @@ S.lw        = 0.5;
 S.brBaseCm  = 0.45;      % gap between the data and the nearest bracket
 S.brStepCm  = 0.32;      % separation between bracket levels
 S.brTickCm  = 0.09;      % length of the short vertical ticks
-S.evGapCm   = 0.06;      % gap between the box edge and the event labels
+S.evInsetCm = 0.08;      % centre of FlxS / ExtE, from the axes edge (eventLabelInsetMM in ersp_params)
+S.evRowCm   = 0.60;      % event-label row above each cycle axes, labels centred in it (as Figure 5, L.evRow = 6 mm)
 
 % Row 3. The diagram is monochrome: an earlier version shaded each
 % pathway to match its bar, but three greys that read clearly as filled
@@ -152,13 +153,13 @@ S.boxEdge = [0.40 0.40 0.40];
 S.boxRad  = 0.06;        % cm, corner radius; 0 gives square corners
 S.headLen = 0.17;        % cm, arrow head
 S.headWid = 0.062;
-S.fsPath  = 6;           % coefficients on the arrows
+S.fsPath  = 7;           % coefficients on the arrows (7, not 6: TeX subscripts print at 0.79 of this, and must stay above 5 pt)
 S.fsBox   = 6;           % text inside the boxes
 
 G = [0.30 0.30 0.30; 0.52 0.52 0.52; 0.72 0.72 0.72];   % bar greys
 S.xlabPad   = 0.18;      % cm, below the x tick labels
 S.ylabPad   = 0.18;      % cm, left of the y tick labels
-S.titleOff  = 0.50;      % cm, above each axes top
+S.titleOff  = 0.60;      % cm, above each axes top (0.60: leaves the same ~1.3 mm between title and event labels as Figures 3 and 4)
 
 % Box convention: on for panels carrying cycle event labels, since the
 % box gives those labels something to sit on; off everywhere else, where
@@ -623,7 +624,7 @@ L.rowY   = [11.50, 5.45, 0.55];
 % Row 3 has no effect-size strip, so it gets its own geometry: two panels
 % of equal height sharing one baseline.
 L.r3O = 0.75; L.r3H = 3.00;
-L.stripO = 0.80;  L.stripH = 0.55;
+L.stripO = 0.80;  L.stripH = 0.50;   % 5 mm strip, 2.5 mm below the main axes (as Figures 3 and 4, bandStripGapMM)
 L.mainO  = 1.55;  L.mainH  = 2.85;
 L.fullH  = L.mainO + L.mainH - L.stripO;
 % Letter heights are set per row, not by one shared offset, because the
@@ -687,7 +688,7 @@ ylim(ax,[0 axTop]);
 drawBrackets(ax, pQ, min([Qk(:); (Qm-Qs)']), S, true);
 set(ax,'XTick',1:nCond,'XTickLabel',COND_NAMES,'YTick',0:2:floor(axTop), ...
     'FontName',S.font,'FontSize',S.fsTick,'TickDir','in','Box','off','LineWidth',S.lw);
-ylabel(ax,'Tracking error (deg)','FontName',S.font,'FontSize',S.fsLab);
+ylabel(ax,['Tracking error (' char(176) ')'],'FontName',S.font,'FontSize',S.fsLab);
 xlabel(ax,'Physical demand','FontName',S.font,'FontSize',S.fsLab);
 padLabels(ax, S); hold(ax,'off');
 
@@ -697,7 +698,7 @@ axS = axes(fig,'Units','centimeters','Position',[L.r1x(3) y0+L.stripO L.r1w(3) L
 % No title on either tracking panel: the y-labels already say what they
 % show, and the row reads as one panel b.
 cyclePanel(axM, axS, trkCurves, trkEta, trkClust, S, COND_NAMES, ...
-    'Tracking error (deg)', '', 'southeast', L.mainH);
+    ['Tracking error (' char(176) ')'], '', 'southeast', L.mainH);
 
 % ================= ROW 2 =============================================
 y0 = L.rowY(2);
@@ -717,7 +718,7 @@ for m = 1:4
         'Position',[L.r2x(m) y0+L.stripO L.r2w L.stripH]);
 
     if m <= 2, yTop = topExt*1.10; else, yTop = topFlx*1.10; end
-    ylab = ''; if m == 1, ylab = 'Normalised EMG'; end
+    ylab = ''; if m == 1, ylab = 'Normalized EMG'; end
 
     % Legend on biceps femoris rather than vastus medialis: that panel's
     % curves fall away after the reversal, leaving the top right corner
@@ -813,7 +814,8 @@ for i = 1:nC
     yy = nC - i + 1;
     d = comp{i,2};
     lo = prctile(d,2.5); hi = prctile(d,97.5);
-    barh(axB, yy, median(d), 0.5, 'FaceColor', comp{i,3}, 'EdgeColor','none');
+    barh(axB, yy, median(d), 0.5, 'FaceColor', comp{i,3}, 'EdgeColor','none', ...
+        'ShowBaseLine','off');   % the y axis already marks zero
     plot(axB, [lo hi], [yy yy], 'k-', 'LineWidth', 0.7);
     plot(axB, [lo lo], yy+[-0.10 0.10], 'k-', 'LineWidth', 0.7);
     plot(axB, [hi hi], yy+[-0.10 0.10], 'k-', 'LineWidth', 0.7);
@@ -915,6 +917,7 @@ fprintf('Effort %.0f\\%% [%.0f, %.0f]; error %.0f\\%% [%.0f, %.0f]; direct %.0f\
 
 %% 13. Export
 % ---------------------------------------------------------------------
+apply_nc_figure_style(fig);   % NC minimums: Arial, text >= 5 pt, lines >= 1 pt
 exportgraphics(fig, fullfile(fig_path,'figure2.pdf'), ...
     'ContentType','vector','BackgroundColor','white');
 exportgraphics(fig, fullfile(fig_path,'figure2.png'), ...
@@ -1253,15 +1256,17 @@ function conditionCloud(ax, D, COL, nCond)
 
     for i = 1:n
         plot(ax, xcl + jit(i), D(i,:), '-', ...
-            'Color',[0.65 0.65 0.65 0.45],'LineWidth',0.4);
+            'Color',[0.65 0.65 0.65 0.45],'LineWidth',0.7, ...
+            'Tag','nc_keep_linewidth');   % lighter than the 1 pt minimum on purpose
     end
     for c = 1:nCond
         scatter(ax, xcl(c)+jit, D(:,c), 12, ...
             'MarkerFaceColor',COL(c,:),'MarkerFaceAlpha',0.55, ...
-            'MarkerEdgeColor','w','LineWidth',0.35);
+            'MarkerEdgeColor','w','LineWidth',0.5, ...
+            'Tag','nc_keep_linewidth');   % thin white halo, below the 1 pt minimum on purpose
     end
     errorbar(ax, xc+0.28, mean(D,1,'omitnan'), std(D,0,1,'omitnan'), 'k-', ...
-        'LineWidth',0.9,'CapSize',2.5,'Marker','o','MarkerSize',3, ...
+        'LineWidth',1.25,'CapSize',2.5,'Marker','o','MarkerSize',3, ...   % group mean, heavier than the 1 pt frame
         'MarkerFaceColor','k','MarkerEdgeColor','k');
     xlim(ax,[0.55 nCond+0.65]);
 end
@@ -1284,22 +1289,24 @@ function cyclePanel(axM, axS, C, eta, clust, S, COND, ylab, ttl, legendLoc, main
             S.col(c,:),'EdgeColor','none','FaceAlpha',0.30,'HandleVisibility','off');
     end
     for c = 1:3
-        plot(axM, x, mu(c,:), 'Color', S.col(c,:), 'LineWidth', 0.9);
+        plot(axM, x, mu(c,:), 'Color', S.col(c,:), 'LineWidth', 1.5);   % heavier than the 1 pt frame
     end
 
     if nargin < 12 || isempty(yTop), yTop = max(mu(:)+sem(:))*1.10; end
     ylim(axM,[0 yTop]); xlim(axM,[0 100]);
     plot(axM,[50 50],[0 yTop],'--','Color',[0.35 0.35 0.35], ...
-        'LineWidth',S.lw,'HandleVisibility','off');
+        'LineWidth',S.lw,'HandleVisibility','off','Tag','nc_frame');
 
     % Event labels sit above the box, so they never collide with a curve,
     % with a small gap so they do not touch the box edge.
     ev = {'FlxS', sprintf('FlxE\nExtS'), 'ExtE'};
-    evx = [2 50 98];
-    yLab = yTop + cm2data(axM, S.evGapCm);
+    pos = get(axM,'Position');               % cm
+    ins = S.evInsetCm / pos(3) * 100;        % fixed 0.8 mm from the axes edge, as in Figures 3 to 5
+    evx = [ins 50 100-ins];
+    yLab = yTop + cm2data(axM, S.evRowCm/2);
     for e = 1:3
         text(axM, evx(e), yLab, ev{e}, 'Rotation',90, ...
-            'HorizontalAlignment','left','VerticalAlignment','middle', ...
+            'HorizontalAlignment','center','VerticalAlignment','middle', ...
             'Clipping','off','FontName',S.font,'FontSize',S.fsEvent, ...
             'Color',[0.25 0.25 0.25]);
     end
@@ -1321,7 +1328,7 @@ function cyclePanel(axM, axS, C, eta, clust, S, COND, ylab, ttl, legendLoc, main
     hold(axS,'on');
     plot(axS, x, eta, '-', 'Color',[0.25 0.25 0.25],'LineWidth',0.7);
     plot(axS, [0 100],[0.14 0.14],':','Color',[0.5 0.5 0.5],'LineWidth',S.lw);
-    plot(axS, [50 50],[0 1],'--','Color',[0.35 0.35 0.35],'LineWidth',S.lw);
+    plot(axS, [50 50],[0 1],'--','Color',[0.35 0.35 0.35],'LineWidth',S.lw,'Tag','nc_frame');
     if ~isempty(clust)
         sig = clust(clust.p < 0.05, :);
         for k = 1:height(sig)
@@ -1350,10 +1357,15 @@ function combinedBracket(ax, xs, y, h, label, S, below)
 % single label. Called by drawBrackets, either once across all three when
 % the comparisons agree, or three times for a mixed result.
     x1 = min(xs); x2 = max(xs);
-    plot(ax,[x1 x2],[y y],'k-','LineWidth',S.lw,'HandleVisibility','off');
+    if below, yEnd = y+h; else, yEnd = y-h; end
+    % The rule and its two end ticks as ONE polyline, so the corners are
+    % mitred joins. Drawn as separate segments, each end left a notch
+    % once the lines were 1 pt wide.
+    plot(ax,[x1 x1 x2 x2],[yEnd y y yEnd],'k-','LineWidth',S.lw, ...
+        'LineJoin','miter','HandleVisibility','off');
     for i = 1:numel(xs)
-        if below, yy = [y y+h]; else, yy = [y-h y]; end
-        plot(ax,[xs(i) xs(i)], yy,'k-','LineWidth',S.lw,'HandleVisibility','off');
+        if xs(i) == x1 || xs(i) == x2, continue; end
+        plot(ax,[xs(i) xs(i)],[y yEnd],'k-','LineWidth',S.lw,'HandleVisibility','off');
     end
     if below, va = 'top'; else, va = 'bottom'; end
     text(ax,(x1+x2)/2, y, label, 'HorizontalAlignment','center', ...

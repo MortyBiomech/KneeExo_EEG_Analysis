@@ -75,7 +75,7 @@ S.col     = [cfg.colors.P1; cfg.colors.P3; cfg.colors.P6];
 S.font    = 'Arial';
 S.fsTick  = 6;
 S.fsLab   = 7;
-S.fsPanel = 8;
+S.fsPanel = 8.2;
 S.lw      = 0.5;
 
 % Axis titles are placed by hand at a fixed gap from the tick labels, as
@@ -207,17 +207,17 @@ for c = 1:nC
     patch(ax1, [mA(c,okE) fliplr(mA(c,okE))], ...
                [mF(c,okE) fliplr(mF(c,okE)-sF(c,okE))], col, ...
                'FaceAlpha',0.22, 'EdgeColor','none');
-    h(c) = plot(ax1, mA(c,iF), mF(c,iF), '-',  'Color',col, 'LineWidth',0.9);
-           plot(ax1, mA(c,iE), mF(c,iE), '--', 'Color',col, 'LineWidth',0.9);
+    h(c) = plot(ax1, mA(c,iF), mF(c,iF), '-',  'Color',col, 'LineWidth',1.5);
+           plot(ax1, mA(c,iE), mF(c,iE), '--', 'Color',col, 'LineWidth',1.5);
     arrowAt(ax1, mA(c,:), mF(c,:), round(S.arrowFlexFrac*iFlexEnd));             % flexion
     arrowAt(ax1, mA(c,:), mF(c,:), iFlexEnd + round(S.arrowExtFrac*opt.nHalf));  % extension
 end
-hF = plot(ax1, nan, nan, '-',  'Color',[0.4 0.4 0.4], 'LineWidth',0.9);
-hE = plot(ax1, nan, nan, '--', 'Color',[0.4 0.4 0.4], 'LineWidth',0.9);
+hF = plot(ax1, nan, nan, '-',  'Color',[0.4 0.4 0.4], 'LineWidth',1.5);
+hE = plot(ax1, nan, nan, '--', 'Color',[0.4 0.4 0.4], 'LineWidth',1.5);
 
-axisTitles(ax1, 'Knee angle (normalised, -1 peak flexion, 0 full extension)', ...
-                'PAM force (normalised to participant peak at High)', S);
-lg = legend(ax1,[h hF hE],[condNames {'flexion','extension'}],'Location','northeast');
+axisTitles(ax1, 'Knee angle (normalized, -1 peak flexion, 0 full extension)', ...
+                'PAM force (normalized to participant peak at High)', S);
+lg = legend(ax1,[h hF hE],[condNames {'Flexion','Extension'}],'Location','northeast');
 set(lg,'Box','off','FontName',S.font,'FontSize',S.fsTick);
 
 % ---- b: peak force, conditionCloud style -----------------------------
@@ -235,6 +235,7 @@ letterAt(fig, (L.left-1.10)/figW,                 yLet, 'a', S);
 letterAt(fig, (L.left+L.wLoop+L.gap-1.10)/figW,   yLet, 'b', S);
 
 if ~exist(cfg.figures,'dir'), mkdir(cfg.figures); end
+apply_nc_figure_style(fig);   % NC minimums: Arial, text >= 5 pt, lines >= 1 pt
 exportgraphics(fig, fullfile(cfg.figures,[opt.outName '.pdf']), ...
     'ContentType','vector','BackgroundColor','white');
 exportgraphics(fig, fullfile(cfg.figures,[opt.outName '.png']), ...
@@ -320,15 +321,15 @@ function conditionCloud(ax, D, COL, nCond)
 
     for i = 1:n
         plot(ax, xcl + jit(i), D(i,:), '-', ...
-            'Color',[0.65 0.65 0.65 0.45],'LineWidth',0.4);
+            'Color',[0.65 0.65 0.65 0.45],'LineWidth',0.7,'Tag','nc_keep_linewidth');
     end
     for c = 1:nCond
         scatter(ax, xcl(c)+jit, D(:,c), 12, ...
             'MarkerFaceColor',COL(c,:),'MarkerFaceAlpha',0.55, ...
-            'MarkerEdgeColor','w','LineWidth',0.35);
+            'MarkerEdgeColor','w','LineWidth',0.5,'Tag','nc_keep_linewidth');
     end
     errorbar(ax, xc+0.28, mean(D,1,'omitnan'), std(D,0,1,'omitnan'), 'k-', ...
-        'LineWidth',0.9,'CapSize',2.5,'Marker','o','MarkerSize',3, ...
+        'LineWidth',1.25,'CapSize',2.5,'Marker','o','MarkerSize',3, ...
         'MarkerFaceColor','k','MarkerEdgeColor','k');
     xlim(ax,[0.55 nCond+0.65]);
 end

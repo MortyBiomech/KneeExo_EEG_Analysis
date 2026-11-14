@@ -435,7 +435,7 @@ L.evRow  = 6;                  % event label row above each axes
 L.legRow = 0;                  % legends sit inside the axes
 L.rowGap = L.xb + 4;           % x title of row 1 plus 4 mm of air above the event labels of row 2
 L.gap    = 6;                  % white space between neighbouring axes blocks
-L.right  = 2;                  % margin right of the right-most title
+L.right  = 3;                  % margin right of the right-most title (3, not 2: the last x tick label overhangs the axes, and the export must stay within 180 mm)
 L.letter = 3.5;                % column at the left page edge for the panel letters, left of the y titles
 topY   = L.bottom + L.axH + L.evRow + L.rowGap;   % bottom of the top-row axes
 rightEdge = L.W - L.right;
@@ -458,12 +458,12 @@ legY    = L.bottom + L.axH + L.evRow;
 % ---- a, knee speed and power ------------------------------------------------
 ax = mm_axes(fig, L, aLeft, topY, aW, L.axH);
 yyaxis(ax, 'left');
-hS = band_line(ax, x, W.spd, colE, 1.2);
-place_label(ax, L, ST, 'y', 'Knee speed (deg/s)');
+hS = band_line(ax, x, W.spd, colE, 1.5);
+place_label(ax, L, ST, 'y', ['Knee speed (' char(176) ' s^{-1})']);
 ylim(ax, [0, 1.55 * max(mean(W.spd, 1))]);                 % headroom for the legend
 yyaxis(ax, 'right');
-hT = band_line(ax, x, W.theta, colT, 1.0);
-hA = band_line(ax, x, W.alpha, colA, 1.0);
+hT = band_line(ax, x, W.theta, colT, 1.5);
+hA = band_line(ax, x, W.alpha, colA, 1.5);
 place_label(ax, L, ST, 'yr', 'Power (dB)');
 aPowLim = [-1.6 1.6]; powTicks = -1.5:0.5:1.5;             % one power range and tick set for every power axis
 ylim(ax, aPowLim); set(ax, 'YTick', powTicks);
@@ -477,14 +477,14 @@ mm_letter(fig, L, letterX, legYtop + L.legRow, 'a', ST);
 % ---- b, EMG groups and power -------------------------------------------------
 ax = mm_axes(fig, L, bLeft, topY, bW, L.axH);
 yyaxis(ax, 'left');
-hX = band_line(ax, x, W.emgExt, colE, 1.2);
-hF = band_line(ax, x, W.emgFlx, colE, 1.2); hF.LineStyle = '--';
+hX = band_line(ax, x, W.emgExt, colE, 1.5);
+hF = band_line(ax, x, W.emgFlx, colE, 1.5); hF.LineStyle = '--';
 place_label(ax, L, ST, 'y', 'EMG envelope (fraction of max.)');
 ylim(ax, [0 1.3]);                                         % headroom for the four-line legend
 set(ax, 'YTick', 0:0.5:1);
 yyaxis(ax, 'right');
-hT = band_line(ax, x, W.theta, colT, 1.0);
-hA = band_line(ax, x, W.alpha, colA, 1.0);
+hT = band_line(ax, x, W.theta, colT, 1.5);
+hA = band_line(ax, x, W.alpha, colA, 1.5);
 place_label(ax, L, ST, 'yr', 'Power (dB)');
 ylim(ax, aPowLim); set(ax, 'YTick', powTicks);             % same power range as panel a
 ax.YAxis(1).Color = 'k'; ax.YAxis(2).Color = 'k';
@@ -498,7 +498,7 @@ mm_letter(fig, L, bLeft - L.yl - L.letter + letterX, legYtop + L.legRow, 'b', ST
 ax = mm_axes(fig, L, ceLeft, L.bottom, ceW, L.axH);
 hb = b_panel(ax, x, Abot.err, Atop.err, Tb.err.sig, colBest, colWorst);
 yl = ylim(ax); ylim(ax, [yl(1) ERR_YMAX]);                  % fixed top, cluster strip kept
-place_label(ax, L, ST, 'y', 'Tracking error (deg)');
+place_label(ax, L, ST, 'y', ['Tracking error (' char(176) ')']);
 inside_legend(ax, hb([2 1]), {'Worst 25%', 'Best 25%'}, ST);
 style_cycle_axes(ax, evX, ST, true);
 place_label(ax, L, ST, 'x', p.plot.xLabel);
@@ -586,7 +586,7 @@ for g = 1:numel(sigs)
         sdT = std(trT.(sg){si}, 0, 1); sdB = std(trB.(sg){si}, 0, 1);
         sd_band(ax, x, Abot.(sg)(si, :), sdB, colBest);
         sd_band(ax, x, Atop.(sg)(si, :), sdT, colWorst);
-        xline(ax, xEdge, '--', 'Color', ST.evColor, 'LineWidth', ST.evLW);
+        xline(ax, xEdge, '--', 'Color', ST.evColor, 'LineWidth', ST.evLW, 'Tag', 'nc_frame');
         dlt = mean(Atop.(sg)(si, :) - Abot.(sg)(si, :));
         title(ax, sprintf('S%d (%d trials)  worst - best %+.2f', D(si).subject, ...
             size(trT.(sg){si}, 1), dlt), 'FontSize', 8, 'FontWeight', 'normal');
@@ -783,6 +783,8 @@ axis(ax, 'xy'); ylim(ax, lagP([1 end]) + [-1 1]*step/2);
 end
 
 function h = band_line(ax, x, M, col, lw)
+% Group mean +/- s.e.m. Curves are drawn at 1.5 pt, as the condition curves
+% in Figures 2 to 4 (author decision, 13 Nov 2026).
 ok = all(isfinite(M), 2);
 m = mean(M(ok, :), 1); se = std(M(ok, :), 0, 1) / sqrt(sum(ok));
 fill(ax, [x, fliplr(x)], [m - se, fliplr(m + se)], col, 'FaceAlpha', 0.2, ...
@@ -806,7 +808,7 @@ ST.label  = p.plot.labelFontSize;     ST.event = p.plot.eventFontSize;
 ST.letter = p.plot.panelLabelFontSize; ST.letterWeight = p.plot.panelLabelFontWeight;
 ST.axLW   = p.plot.axisLineWidth;     ST.evColor = p.plot.eventLineColor;
 ST.evLW   = p.plot.eventLineWidth;    ST.evLabels = p.plot.eventLabels;
-ST.evInset = p.plot.eventLabelInsetFrac;
+ST.evInsetMM = p.plot.eventLabelInsetMM;   % fixed mm from the axes edge, as in Figures 2 to 4
 ST.cycleTicks = p.plot.cycleTicks;    ST.maskColor = p.plot.maskColor;
 ST.maskLW = p.plot.maskLineWidth;     ST.fontSize = p.plot.fontSize;
 end
@@ -838,7 +840,7 @@ end
 
 function style_cycle_axes(ax, evX, ST, showTickLabels)
 %STYLE_CYCLE_AXES  Figure 3/4 axes: box on, ticks at the events, mid-event line.
-xline(ax, evX(2), '--', 'Color', ST.evColor, 'LineWidth', ST.evLW, 'HandleVisibility', 'off');
+xline(ax, evX(2), '--', 'Color', ST.evColor, 'LineWidth', ST.evLW, 'HandleVisibility', 'off', 'Tag', 'nc_frame');
 set(ax, 'XLim', [evX(1) evX(end)], 'XTick', evX, 'FontName', ST.font, ...
     'FontSize', ST.tick, 'LineWidth', ST.axLW, 'Box', 'on', 'Layer', 'top', ...
     'TickDir', 'in');
@@ -853,8 +855,10 @@ function draw_event_labels(ax, evX, ST, rowMM, axHmm)
 yNorm = 1 + (rowMM/2) / axHmm;
 for i = 1:numel(evX)
     xn = (evX(i) - evX(1)) / (evX(end) - evX(1));
-    if i == 1, xn = xn + ST.evInset; elseif i == numel(evX), xn = xn - ST.evInset; end
-    text(ax, xn, yNorm, ST.evLabels{i}, 'Units', 'normalized', 'Rotation', 90, ...
+    inset = mm_to_axes_width(ax, ST.evInsetMM);
+    if i == 1, xn = xn + inset; elseif i == numel(evX), xn = xn - inset; end
+    [xD, yD] = norm_to_data(ax, xn, yNorm);
+    text(ax, xD, yD, ST.evLabels{i}, 'Rotation', 90, ...
         'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', ...
         'FontName', ST.font, 'FontSize', ST.event, 'Clipping', 'off');
 end
@@ -867,7 +871,7 @@ keyMM = 5; gapMM = 4; x0 = left;
 for k = 1:numel(names)
     txtMM = 0.55 * ST.fontSize * 0.3528 * numel(names{k});      % ~1.36 mm per char at 7 pt (Arial ~0.5 em)
     annotation(fig, 'line', [x0, x0 + keyMM]/L.W, [bottom + 2, bottom + 2]/L.H, ...
-        'Color', cols{k}, 'LineWidth', 1.4);
+        'Color', cols{k}, 'LineWidth', 1.5);   % keylines match the 1.5 pt curves
     annotation(fig, 'textbox', [(x0 + keyMM + 1)/L.W, bottom/L.H, (txtMM + 2)/L.W, 4/L.H], ...
         'String', names{k}, 'EdgeColor', 'none', 'FontName', ST.font, 'FontSize', ST.fontSize, ...
         'VerticalAlignment', 'middle', 'HorizontalAlignment', 'left', 'Margin', 0, ...
@@ -884,7 +888,7 @@ end
 function h = b_panel(ax, x, best, worst, sig, colBest, colWorst, yl, exact)
 %B_PANEL  Best and worst quarter, mean +/- s.e.m.; cluster bar in a strip below.
 %   YL, if given, fixes the data range (before the strip is added).
-h = [band_line(ax, x, best, colBest, 1.0), band_line(ax, x, worst, colWorst, 1.0)];
+h = [band_line(ax, x, best, colBest, 1.5), band_line(ax, x, worst, colWorst, 1.5)];
 if nargin < 8 || isempty(yl), yl = ylim(ax); end
 if nargin < 9, exact = false; end
 if exact, ylim(ax, yl); else, ylim(ax, [yl(1) - 0.12*diff(yl), yl(2)]); end   % exact: no extra strip
@@ -974,6 +978,7 @@ annotation(fig, 'textbox', [left/L.W, bottom/L.H, 5/L.W, 5/L.H], 'String', lette
 end
 
 function save_all(fig, outDir, name, formats)
+apply_nc_figure_style(fig);   % NC minimums: Arial, text >= 5 pt, lines >= 1 pt
 for f = formats
     switch f{1}
         case 'png', exportgraphics(fig, fullfile(outDir, [name '.png']), 'Resolution', 600);
@@ -997,4 +1002,25 @@ function emit(fids, varargin)
 for f = fids
     if f > 0, fprintf(f, varargin{:}); end
 end
+end
+
+function f = mm_to_axes_width(ax, mm)
+% A horizontal distance in mm as a fraction of AX's width.
+u = ax.Units; ax.Units = 'centimeters'; w = ax.Position(3) * 10; ax.Units = u;
+f = mm / w;
+end
+
+function [x, y] = norm_to_data(ax, xn, yn)
+% Normalized axes position to data units. Rotated text placed in normalized
+% (or centimetre) units exports about 0.12 mm right of the same text placed
+% in data units (MATLAB R2025b and R2026b, measured 14 Nov 2026), so the event
+% labels are positioned in data units, as in Figure 2.
+x = lim_at(xlim(ax), xn, ax.XScale, ax.XDir);
+y = lim_at(ylim(ax), yn, ax.YScale, ax.YDir);
+end
+
+function v = lim_at(l, f, scale, dir)
+if strcmp(dir, 'reverse'), f = 1 - f; end
+if strcmp(scale, 'log'), v = 10.^(log10(l(1)) + f * diff(log10(l)));
+else, v = l(1) + f * diff(l); end
 end

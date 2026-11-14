@@ -193,7 +193,7 @@ function p = ersp_params()
 % Width of dipplot's dashed projection guide lines once embedded, in pt.
 % Was 0.15, which is below Nature Portfolio's 0.25 pt minimum line width
 % and thin enough that whether it renders at all depends on the renderer.
-    p.plot.dipoleGuideLineWidth = 0.25;
+    p.plot.dipoleGuideLineWidth = 0.5;   % pt, dipole marker edges and dashed projection guides (0.5: light, like the marker halos in Figure 2)
 % Cap on dipole marker size, in pt. With 'spheres','off' dipplot sizes
 % dipole markers in POINTS for a full-size figure, and points do not
 % shrink when the axes does -- uncapped, they render as blobs covering
@@ -241,6 +241,10 @@ function p = ersp_params()
 % you deliberately want that crop, and say so in the Methods if you do.
     p.plot.topoHeadRad = 0.5;
     p.plot.topoPlotRad = [];   % empty = topoplot's data-driven default
+    p.plot.hiresRasterDPI = 1200;        % dipole cubes re-rendered after the PDF export (patch_pdf_rasters.py)
+    p.plot.mriUpsample = 3;              % dipole-plot MRI textures, cubic, as the cortical clusters figure
+    p.plot.topoGridScale = 241;          % interpolation grid, as the cortical clusters figure (topoplot default 67)
+    p.plot.topoEdgeColor = [0.25 0.25 0.25];   % map-edge circle, as the cortical clusters figure
 % One colour for every dipole in a cluster. dipplot otherwise gives each
 % dipole its own colour from a cycling palette, which reads as though the
 % colours mean something; they do not, since these are interchangeable
@@ -319,7 +323,7 @@ function p = ersp_params()
     p.plot.labelFontSize     = 7;    % axis labels (e.g. "Frequency (Hz)")
     p.plot.tickFontSize      = 6;    % tick labels
     p.plot.eventFontSize     = 5;    % small in-panel event labels (FlxS etc.)
-    p.plot.panelLabelFontSize   = 8;       % a/b/c/d subplot labels
+    p.plot.panelLabelFontSize   = 8.2;     % a/b/c/d subplot labels; prints as 8.14 pt (the vector export rounds 8 pt down to 7.71 pt)
     p.plot.panelLabelFontWeight = 'bold';
     p.plot.panelLabelCase       = 'lower'; % a, b, c, ... not A, B, C, ...
     p.plot.renderer          = 'painters'; % vector renderer; keeps text and
@@ -383,6 +387,11 @@ function p = ersp_params()
 % (0.03 = 3 percentage points of cycle). Label position only -- the
 % FlxS/ExtE ticks and the underlying data stay exactly where they are.
     p.plot.eventLabelInsetFrac = 0.03;
+% Figures 2 to 5 use a fixed distance instead (14 Nov 2026): a fraction of
+% the axes width put the labels 0.6 mm in on the 25 mm ERSP panels but 2 mm
+% in on the 65 mm Figure 5 panels. Centre of the FlxS / ExtE label, in mm
+% from the left / right axes edge.
+    p.plot.eventLabelInsetMM = 0.8;
 % Gap, in mm, between each axis's tick-number labels and its axis-title
 % text ('Cycle (%)' / 'Frequency (Hz)') in PLOT_QC_SANITY. Both
 % axis titles are now placed by hand at this exact offset (see

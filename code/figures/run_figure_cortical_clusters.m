@@ -105,7 +105,7 @@ clusterSpec = { ...
     'Right_PreMot_SuppMot',    {'Right premotor and', 'supplementary motor'},  'right premotor and supplementary motor', [253 186  39], 'B2', 'axial'; ...
     'Left_Parieto_Occipital',  {'Left parieto-occipital'},                     'left parieto-occipital',                 [195 130  20], 'L1', 'axial'; ...
     'Right_Parieto_Occipital', {'Right parieto-occipital'},                    'right parieto-occipital',                [207  27  18], 'L2', 'axial'; ...
-    'Left_Dorsal_ACC',         {'Left dorsal', 'anterior cingulate'},          'left dorsal anterior cingulate',         [160  12 167], 'RC', 'sagittal'; ...
+    'Left_Dorsal_ACC',         {'dorsal', 'anterior cingulate'},               'dorsal anterior cingulate',              [160  12 167], 'RC', 'sagittal'; ...
     'Prime_Visual',            {'Primary visual'},                             'primary visual',                         [255 105 180], 'R2', 'sagittal'};
 
 spec = struct('key', clusterSpec(:, 1), 'label', clusterSpec(:, 2), ...
@@ -210,7 +210,12 @@ end
 mri = load_template_mri(C, opts);
 inFigure = ~ismember({spec.key}, opts.excludeFromFigure);
 fig = draw_cluster_figure(C, spec(inFigure), opts, p, mri);
-files = save_figure(fig, 'figureS_cortical_clusters', outputPath, p.plot.formats, 'flat');
+% 'figure' padding: the default tight crop came out 181.3 mm wide (13 Nov 2026)
+files = save_figure(fig, 'figureS_cortical_clusters', outputPath, p.plot.formats, 'flat', 'figure');
+pdfFile = files(endsWith(files, '.pdf'));
+if ~isempty(pdfFile)
+    hires_images(fig, pdfFile{1}, p.plot.hiresRasterDPI);
+end
 fprintf('Figure written to %s\n', outputPath);
 fprintf('  %s\n', files{:});
 
@@ -218,6 +223,32 @@ fprintf('  %s\n', files{:});
 %% ========================================================================
 %  Local functions
 %  ========================================================================
+
+function hires_images(fig, pdfFile, dpi)
+% The vector export resamples every image (the MRI slices, the colour key) to
+% the screen resolution, 168 dpi at 175% display scaling, whatever the
+% Resolution option says (tested 14 Nov 2026), and writes them inline, where
+% they cannot be swapped. The whole figure is therefore rendered at DPI and
+% patch_pdf_rasters.py lays the matching area over each image: the slices then
+% show the MRI, dipoles, compass and labels at DPI, everything else stays vector.
+% Needs Python with PyMuPDF; without it the PDF keeps the 168 dpi images.
+    if isempty(findobj(fig, 'Type', 'image')), return, end
+    tmpDir = tempname; mkdir(tmpDir);
+    cleanup = onCleanup(@() rmdir(tmpDir, 's'));
+    png = fullfile(tmpDir, 'figure.png');
+    exportgraphics(fig, png, 'Resolution', dpi, 'Padding', 'figure');
+    spec.images = struct('png', png, 'dpi', dpi);
+    specFile = fullfile(tmpDir, 'spec.json');
+    fid = fopen(specFile, 'w'); fwrite(fid, jsonencode(spec)); fclose(fid);
+    script = fullfile(fileparts(mfilename('fullpath')), 'patch_pdf_rasters.py');
+    [status, out] = system(sprintf('python "%s" "%s" "%s"', script, pdfFile, specFile));
+    if status == 0
+        fprintf('          %s', out);
+    else
+        warning('figure_cortical_clusters:HiresPatch', ...
+            'High-resolution images not applied, the PDF keeps the 168 dpi export:\n%s', out);
+    end
+end
 
 %% ------------------------------------------------------------------------
 %  Collecting: .study files to one small struct
@@ -774,7 +805,11 @@ function G = figure_geometry(p)
     G.topoContours  = 6;              % number of contour levels inside each map,
                                       % topoplot's default. 0 draws none.
     G.contourColor  = [0.3 0.3 0.3];
-    G.contourWidth  = 0.25;           % pt
+    G.contourWidth  = 0.5;            % pt, as the topoplot contours in Figures 3 and 4
+    % Light shaded ring just outside the map, as topoplot draws it in Figures
+    % 3 and 4: BACKCOLOR [.93 .96 1], width 0.035 of a map radius of 0.49125.
+    G.shadeColor = [0.93 0.96 1];
+    G.shadeWidth = G.topoRadius * 0.035 / (0.5 * (1 - 0.035/2));   % mm
 
     panelTop = G.panelBottom + G.panelH;
     rowGap   = 4.4;                   % between a slice and the ring above or below
@@ -823,13 +858,13 @@ function G = figure_geometry(p)
     G.arrowStartGap   = 0.8;          % between the ring and the arrow's tail
     G.arrowTipGap     = 1.6;          % between the arrow's tip and the nearest dipole
     G.outlineColor    = [0.25 0.25 0.25];
-    G.outlineWidth    = 0.25;         % pt, thin dark edge of the map disc and
+    G.outlineWidth    = 0.5;          % pt (frame width), thin dark edge of the map disc and
                                       % of the colour key. Rings and arrows
                                       % carry no edge.
 
     % The dipoles.
     G.dipoleMarkerSize = 6;           % pt
-    G.dipoleEdgeWidth  = 0.3;         % pt
+    G.dipoleEdgeWidth  = 1;           % pt, as exported since the NC style pass (kept on request)
     G.sharedShrink     = 0.5;         % size of the second colour of a shared dipole
 end
 
@@ -839,8 +874,10 @@ function fig = draw_cluster_figure(C, spec, opts, p, mri)
 
     widthIn  = G.figW * p.plot.mmToInch;
     heightIn = G.figH * p.plot.mmToInch;
+    % WindowStyle 'normal': a docked figure takes the size of the dock, not
+    % the size set here, and the export then comes out wider than 180 mm.
     fig = figure('Name', 'Supplementary figure: cortical clusters', ...
-        'Color', [1 1 1], 'Units', 'inches', ...
+        'WindowStyle', 'normal', 'Color', [1 1 1], 'Units', 'inches', ...
         'Position', [0 0 widthIn heightIn], ...
         'PaperUnits', 'inches', 'PaperSize', [widthIn heightIn], ...
         'PaperPosition', [0 0 widthIn heightIn]);
@@ -926,7 +963,7 @@ function fig = draw_cluster_figure(C, spec, opts, p, mri)
             end
             line(px(i), py(i), 'Parent', ax, 'LineStyle', 'none', 'Marker', 'o', ...
                 'MarkerSize', markerSize, 'MarkerFaceColor', spec(k).colour, ...
-                'MarkerEdgeColor', edgeColor, 'LineWidth', G.dipoleEdgeWidth);
+                'MarkerEdgeColor', edgeColor, 'LineWidth', G.dipoleEdgeWidth, 'Tag', 'nc_keep_linewidth');
         end
     end
     nShared = sum(cellfun(@(r) nnz(r > 1), repeatRank));
@@ -1209,13 +1246,22 @@ function draw_topography(ax, Z, cmap, slot, headFraction, G)
 
     R = G.topoRadius;
     n = size(Z, 1);
-    halfPixel = R / n;
-    hImg = image('Parent', ax, ...
-        'XData', slot.x + [-R + halfPixel, R - halfPixel], ...
-        'YData', slot.y + [-R + halfPixel, R - halfPixel], 'CData', rgb);
-    if isprop(hImg, 'Interpolation')
-        set(hImg, 'Interpolation', 'bilinear');
-    end
+    % The map as a flat-shaded vector surface, one face per grid cell, as
+    % topoplot draws it in Figures 3 and 4. An image would be resampled to
+    % about 170 dpi by the vector export (126 of the 241 pixels across).
+    % Cells outside the disc are white, as the image was.
+    e = linspace(-R, R, n + 1);                       % cell edges, mm
+    [Xe, Ye] = meshgrid(slot.x + e, slot.y + e);
+    C = ones(n + 1, n + 1, 3);                        % flat shading takes cell (i,j)'s colour from vertex (i,j)
+    C(1:n, 1:n, :) = rgb;
+    surface(Xe, Ye, zeros(n + 1), C, 'Parent', ax, 'FaceColor', 'flat', 'EdgeColor', 'none');
+
+    % Light shaded ring outside the map, under the edge circle drawn below.
+    t = linspace(0, 2*pi, 181);
+    rOut = R + G.shadeWidth;
+    patch('Parent', ax, 'XData', slot.x + [rOut * cos(t), R * cos(fliplr(t))], ...
+        'YData', slot.y + [rOut * sin(t), R * sin(fliplr(t))], ...
+        'FaceColor', G.shadeColor, 'EdgeColor', 'none');
 
     % Head cartoon, with the proportions topoplot uses. Its coordinates are
     % in units where the plotting radius is 0.5, scaled here to millimetres.
@@ -1236,7 +1282,7 @@ function draw_topography(ax, Z, cmap, slot, headFraction, G)
             cx(outsideDisc) = NaN;
             cy(outsideDisc) = NaN;
             line(slot.x + unit * cx, slot.y + unit * cy, 'Parent', ax, ...
-                'Color', G.contourColor, 'LineWidth', G.contourWidth);
+                'Color', G.contourColor, 'LineWidth', G.contourWidth, 'Tag', 'nc_keep_linewidth');
             k = k + nPoints + 1;
         end
     end
@@ -1248,7 +1294,7 @@ function draw_topography(ax, Z, cmap, slot, headFraction, G)
     % Edge of the map disc. The ring no longer touches it, so the map needs
     % its own boundary against the white page.
     line(slot.x + R * cos(t), slot.y + R * sin(t), 'Parent', ax, ...
-        'Color', G.outlineColor, 'LineWidth', G.outlineWidth);
+        'Color', G.outlineColor, 'LineWidth', G.outlineWidth, 'Tag', 'nc_frame');
 
     base = 0.5 - 0.0046;  basex = 0.18 * 0.5;  tip = 1.15 * 0.5;
     tiphw = 0.04 * 0.5;   tipr = 0.01 * 0.5;
@@ -1317,7 +1363,7 @@ function draw_color_key(ax, cmap, G, p)
         'XData', G.keyX + [G.keyW / (2 * n), G.keyW - G.keyW / (2 * n)], ...
         'YData', G.keyY + [G.keyH / 4, 3 * G.keyH / 4], 'CData', strip);
     line(G.keyX + [0 G.keyW G.keyW 0 0], G.keyY + [0 0 G.keyH G.keyH 0], ...
-        'Parent', ax, 'Color', [0 0 0], 'LineWidth', G.outlineWidth);
+        'Parent', ax, 'Color', [0 0 0], 'LineWidth', G.outlineWidth, 'Tag', 'nc_frame');
 
     textArgs = {'Parent', ax, 'Color', [0 0 0], 'FontName', p.plot.fontName, ...
         'FontSize', p.plot.tickFontSize, 'Interpreter', 'none'};

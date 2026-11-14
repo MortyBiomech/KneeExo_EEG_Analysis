@@ -535,7 +535,7 @@ function draw_band_row_legend(fig, L, region, mainGeom, rowSpec, nPanel, p)
         lineStart = mm_box_to_normalized_fig(lineLeftMM, L.figHeightMM - itemTopMM, 0, 0, L);
         lineEnd   = mm_box_to_normalized_fig(lineRightMM, L.figHeightMM - itemTopMM, 0, 0, L);
         annotation(fig, 'line', [lineStart(1) lineEnd(1)], [lineStart(2) lineEnd(2)], ...
-            'Color', p.design.colors(c, :), 'LineWidth', 1);   % matches the
+            'Color', p.design.colors(c, :), 'LineWidth', 1.5);   % matches the
                                                                  % condition
                                                                  % line width
                                                                  % in render_
@@ -626,10 +626,12 @@ function embed_cluster_dipoles(targetFig, targetPos, STUDY, ALLEEG, clusterIdx, 
     end
     newAx = copyobj(srcAx, targetFig);
     set(newAx, 'Units', 'normalized', 'Position', targetPos, ...
-        'FontName', p.plot.fontName, 'FontSize', p.plot.tickFontSize);
+        'FontName', p.plot.fontName, 'FontSize', p.plot.tickFontSize, ...
+        'Tag', 'nc_hires_raster');   % re-rendered at p.plot.hiresRasterDPI after the PDF export
     view(newAx, nice_3d_view());
     camlight(newAx);
     smooth_images(newAx);
+    upsample_mri_textures(newAx, p.plot.mriUpsample);
     thin_dashed_lines(newAx, p.plot.dipoleGuideLineWidth);
     style_dipole_markers(newAx, p);
     close_figures(newFigs);
@@ -841,7 +843,8 @@ function style_dipole_markers(ax, p)
                'MarkerSize', p.plot.dipoleMarkerSize, ...
                'MarkerFaceColor', p.plot.dipoleColor, ...
                'MarkerEdgeColor', p.plot.dipoleEdgeColor, ...
-               'LineWidth', p.plot.dipoleGuideLineWidth);
+               'LineWidth', p.plot.dipoleGuideLineWidth, ...
+               'Tag', 'nc_keep_linewidth');   % light edge, kept below the 1 pt minimum on purpose
     end
 end
 function smooth_images(ax)
@@ -857,6 +860,29 @@ function smooth_images(ax)
     end
 end
 
+function upsample_mri_textures(ax, factor)
+% dipplot draws each MRI slice as a texture-mapped surface at the template's
+% 1 mm voxels, which print as visible blocks. Interpolating the texture
+% (cubic, FACTOR times finer) before export smooths it, as the cortical
+% clusters figure does for its slices (G.mriUpsample there).
+    if factor <= 1, return, end
+    surfs = findobj(ax, 'Type', 'surface', 'FaceColor', 'texturemap');
+    for i = 1:numel(surfs)
+        C = double(surfs(i).CData);
+        [nRow, nCol, nCh] = size(C);
+        if nRow < 8 || nCol < 8, continue, end
+        [colQ, rowQ] = meshgrid(linspace(1, nCol, (nCol - 1) * factor + 1), ...
+                                linspace(1, nRow, (nRow - 1) * factor + 1));
+        out = zeros(size(colQ, 1), size(colQ, 2), nCh);
+        for k = 1:nCh
+            out(:, :, k) = interp2(C(:, :, k), colQ, rowQ, 'cubic');
+        end
+        out = min(max(out, min(C(:))), max(C(:)));   % cubic overshoot kept inside the original range
+        if isinteger(surfs(i).CData), out = round(out); end
+        surfs(i).CData = cast(out, 'like', surfs(i).CData);
+    end
+end
+
 function thin_dashed_lines(ax, newWidth)
 % Sets LineWidth on every dashed Line object in AX -- dipplot's
 % projection guide lines use LineStyle '--', while the dipole bodies
@@ -866,7 +892,7 @@ function thin_dashed_lines(ax, newWidth)
 % than touch the wrong thing -- tell me what you see and I'll retarget it.
     dashed = findobj(ax, 'Type', 'line', 'LineStyle', '--');
     if ~isempty(dashed)
-        set(dashed, 'LineWidth', newWidth);
+        set(dashed, 'LineWidth', newWidth, 'Tag', 'nc_keep_linewidth');   % light guides, kept below 1 pt on purpose
     end
 end
 
@@ -919,7 +945,7 @@ function embed_cluster_topoplot(targetFig, targetPos, STUDY, ALLEEG, clusterIdx,
         % equator the map then extends past the head circle, which is
         % real measured data rather than an artifact -- see the note on
         % these two fields in ersp_params.m before changing this.
-        topoArgs = {'electrodes', 'off', 'headrad', p.plot.topoHeadRad};
+        topoArgs = {'electrodes', 'off', 'headrad', p.plot.topoHeadRad, 'gridscale', p.plot.topoGridScale};
         if ~isempty(p.plot.topoPlotRad)
             topoArgs = [topoArgs, {'plotrad', p.plot.topoPlotRad}];
         end
@@ -944,6 +970,30 @@ function embed_cluster_topoplot(targetFig, targetPos, STUDY, ALLEEG, clusterIdx,
     set(newAx, 'Units', 'normalized', 'Position', targetPos);
     title(newAx, '');   % the block already carries the cluster name
     cap_head_cartoon_linewidth(newAx, 0.75);
+    % topoplot draws the head, nose and ears with plot3, above the map in z.
+    % With z data and depth sorting the vector export splits each line into
+    % one path per segment, and the butt ends leave gaps at every joint.
+    % Flat 2-D lines drawn in creation order keep the outline on top of the
+    % map and export as one continuous path, as in the cortical clusters figure.
+    set(newAx, 'SortMethod', 'childorder');
+    for h = findobj(newAx, 'Type', 'line')'
+        if ~isempty(h.ZData), h.ZData = []; end
+    end
+    % Contour lines lighter than the head outline (0.5 pt, kept below the
+    % 1 pt minimum on purpose), so the map reads before its isolines.
+    set(findobj(newAx, 'Type', 'contour'), 'LineWidth', 0.5, 'Tag', 'nc_keep_linewidth');
+    % Edge of the map, as in the cortical clusters figure: a thin dark circle
+    % where topoplot's light blanking ring begins (its inner radius), drawn
+    % last so it sits on top of the map, the contours and the ring.
+    ring = findobj(newAx, 'Type', 'patch', 'FaceColor', [.93 .96 1]);
+    if ~isempty(ring)
+        r = min(hypot(ring(1).XData(:), ring(1).YData(:)));
+        t = linspace(0, 2*pi, 181);
+        line(newAx, r * cos(t), r * sin(t), 'Color', p.plot.topoEdgeColor, ...
+            'LineWidth', 0.5, 'Tag', 'nc_frame');
+    else
+        warning('embed_cluster_topoplot:NoRing', 'No blanking ring found for %s, so the map has no edge circle.', s.name);
+    end
     close_figures(newFigs);
 end
 
@@ -1053,7 +1103,7 @@ function render_ersp_row(fig, L, region, rowSpec, s, p)
     % here). p.design.legend itself is left untouched since other,
     % already-approved output still needs the full wording.
     panelTitles = [strrep(p.design.legend, ' Pressure', ''), ...
-        {sprintf('RM-ANOVA (p<%g)', s.alpha)}];
+        {sprintf('RM-ANOVA (P < %g)', s.alpha)}];
     panelData   = [s.erspdata.mean(:)', {double(s.condMask{1,1})}];
     if isfield(p.plot, 'climShared') && ~isempty(p.plot.climShared)
         colorLimits = p.plot.climShared;
@@ -1063,8 +1113,12 @@ function render_ersp_row(fig, L, region, rowSpec, s, p)
     fprintf('  %s: ERSP colour limits [%g %g] dB\n', s.name, colorLimits);
     nPanel = numel(panelTitles);
 
-    panelTitleRowMM = 4;
-    eventLabelRowMM = 5;
+    % Event labels centred in a ~6 mm row (as Figures 2 and 5), and a ~3 mm
+    % title row above it, so the label-to-box gap (~1.05 mm) and the
+    % title-to-label gap (~1.3 mm) match Figure 2. The two rows still
+    % add up to the earlier 9 mm, so the axes keep their size.
+    panelTitleRowMM = 2.75;   % title 1.3 mm above the event labels, as in Figure 2 (measured)
+    eventLabelRowMM = 6;      % as Figure 2 and 5: labels 1.1 to 1.2 mm above the box (measured)
     % No x tick numbers and no "Cycle (%)" text here at all (your call) --
     % the eta^2 strip at the bottom of the band-power row, directly below
     % this row in the same column, is this whole column's one shared x
@@ -1254,7 +1308,7 @@ function mainGeom = render_band_power_row(fig, L, region, rowSpec, s, bandStats,
         end
         for c = 1:nCond
             plot(axM, s.allTimes, bandStats(bi).groupMean(:, c), '-', ...
-                'Color', condColors(c, :), 'LineWidth', 1, 'HandleVisibility', 'off');
+                'Color', condColors(c, :), 'LineWidth', 1.5, 'HandleVisibility', 'off');   % condition curves at 1.5 pt, as in Figure 2
         end
         draw_mid_event_line(axM, eventTimes(2), p);
         set(axM, 'XLim', [s.allTimes(1) s.allTimes(end)], ...
@@ -1376,7 +1430,7 @@ end
 
 function draw_mid_event_line(ax, midEventTime, p)
     xline(ax, midEventTime, 'LineStyle', '--', 'Color', p.plot.eventLineColor, ...
-        'LineWidth', p.plot.eventLineWidth, 'HandleVisibility', 'off');
+        'LineWidth', p.plot.eventLineWidth, 'HandleVisibility', 'off', 'Tag', 'nc_frame');
 end
 
 function draw_event_labels(ax, eventTimes, allTimes, eventLabelRowMM, axesHeightMM, p)
@@ -1388,21 +1442,23 @@ function draw_event_labels(ax, eventTimes, allTimes, eventLabelRowMM, axesHeight
 % axes height.
 %
 % FlxS (first event) and ExtE (last event) fall exactly at the axes'
-% left/right edges; p.plot.eventLabelInsetFrac shifts just their LABEL
+% left/right edges; p.plot.eventLabelInsetMM shifts just their LABEL
 % text inward by that fraction of the cycle width so it doesn't print
 % flush against the panel border. FlxE/ExtS, already inside the axes, is
 % left exactly where it is.
     yNorm = 1 + (eventLabelRowMM/2) / axesHeightMM;
     xRange = allTimes(end) - allTimes(1);
     nEvt = numel(eventTimes);
+    insetNorm = mm_to_axes_width(ax, p.plot.eventLabelInsetMM);   % fixed mm, as in Figures 2 and 5
     for i = 1:nEvt
         xNorm = (eventTimes(i) - allTimes(1)) / xRange;
         if i == 1
-            xNorm = xNorm + p.plot.eventLabelInsetFrac;
+            xNorm = xNorm + insetNorm;
         elseif i == nEvt
-            xNorm = xNorm - p.plot.eventLabelInsetFrac;
+            xNorm = xNorm - insetNorm;
         end
-        text(ax, xNorm, yNorm, p.plot.eventLabels{i}, 'Units', 'normalized', ...
+        [xD, yD] = norm_to_data(ax, xNorm, yNorm);
+        text(ax, xD, yD, p.plot.eventLabels{i}, ...
             'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', ...
             'Rotation', 90, 'FontName', p.plot.fontName, ...
             'FontSize', p.plot.eventFontSize, 'Clipping', 'off');
@@ -1490,6 +1546,7 @@ function limits = symmetric_color_limits(dataCells, p)
 end
 
 function save_all_formats(fig, basePathNoExt, p)
+    apply_nc_figure_style(fig);   % NC minimums: Arial, text >= 5 pt, lines >= 1 pt
     for i = 1:numel(p.plot.formats)
         fmt = p.plot.formats{i};
         outFile = [basePathNoExt '.' fmt];
@@ -1498,6 +1555,9 @@ function save_all_formats(fig, basePathNoExt, p)
                 exportgraphics(fig, outFile, 'Resolution', p.plot.rasterDPI);
             case {'pdf', 'eps'}
                 exportgraphics(fig, outFile, 'ContentType', 'vector');
+                if strcmp(fmt, 'pdf')
+                    patch_hires_rasters(fig, outFile, p);
+                end
             case 'svg'
                 print(fig, basePathNoExt, '-dsvg', '-vector');
             otherwise
@@ -1505,4 +1565,78 @@ function save_all_formats(fig, basePathNoExt, p)
                     'Unrecognised format ''%s'' in p.plot.formats, skipped.', fmt);
         end
     end
+end
+function patch_hires_rasters(fig, pdfFile, p)
+% The vector export turns the 3-D dipole cubes into images at the screen
+% resolution (168 dpi at 175% display scaling); its Resolution option does
+% not apply to them (tested 14 Nov 2026). Each axes tagged 'nc_hires_raster'
+% is therefore rendered on its own at p.plot.hiresRasterDPI, on white and on
+% black, and patch_pdf_rasters.py lays the renders over the PDF. Needs
+% Python with PyMuPDF; without it the PDF keeps the 168 dpi cubes.
+    axs = findobj(fig, 'Type', 'axes', 'Tag', 'nc_hires_raster');
+    if isempty(axs), return, end
+    tmpDir = tempname; mkdir(tmpDir);
+    cleanup = onCleanup(@() rmdir(tmpDir, 's'));
+    spec = struct('figH', mm_size(fig, 4), 'ref', [], 'panels', {{}});
+    ref = findobj(fig, 'Type', 'axes', 'Visible', 'on', 'Box', 'on');
+    ref = ref(~strcmp(get(ref, 'Tag'), 'nc_hires_raster'));
+    spec.ref = mm_position(ref(1));
+    for i = 1:numel(axs)
+        pos = mm_position(axs(i));
+        % The 3-D cube reaches beyond its axes box, so render with a margin
+        % around it; the margin is transparent in the overlay.
+        m = 10;                                            % mm on each side
+        files = {fullfile(tmpDir, sprintf('panel%d_white.png', i)), fullfile(tmpDir, sprintf('panel%d_black.png', i))};
+        bg = {[1 1 1], [0 0 0]};
+        for k = 1:2
+            tmp = figure('Visible', 'off', 'Units', 'centimeters', 'Position', [1 1 (pos(3:4) + 2*m)/10], ...
+                'Color', bg{k}, 'InvertHardcopy', 'off', 'WindowStyle', 'normal');
+            ax = copyobj(axs(i), tmp);
+            set(ax, 'Units', 'centimeters', 'Position', [m m pos(3:4)]/10);
+            colormap(ax, colormap(axs(i)));
+            exportgraphics(tmp, files{k}, 'Resolution', p.plot.hiresRasterDPI, ...
+                'BackgroundColor', bg{k}, 'Padding', 'figure');
+            close(tmp);
+        end
+        spec.panels{end+1} = struct('white', files{1}, 'black', files{2}, 'pos', pos + [-m -m 2*m 2*m]);
+    end
+    specFile = fullfile(tmpDir, 'spec.json');
+    fid = fopen(specFile, 'w'); fwrite(fid, jsonencode(spec)); fclose(fid);
+    script = fullfile(fileparts(mfilename('fullpath')), 'patch_pdf_rasters.py');
+    [status, out] = system(sprintf('python "%s" "%s" "%s"', script, pdfFile, specFile));
+    if status == 0
+        fprintf('          %s', out);
+    else
+        warning('plot_cluster_pair_figure:HiresPatch', ...
+            'High-resolution dipole panels not applied, the PDF keeps the 168 dpi export:\n%s', out);
+    end
+end
+
+function v = mm_size(h, k)
+    u = h.Units; h.Units = 'centimeters'; v = h.Position(k) * 10; h.Units = u;
+end
+
+function pos = mm_position(ax)
+    u = ax.Units; ax.Units = 'centimeters'; pos = ax.Position * 10; ax.Units = u;
+end
+
+function f = mm_to_axes_width(ax, mm)
+% A horizontal distance in mm as a fraction of AX's width.
+    u = ax.Units; ax.Units = 'centimeters'; w = ax.Position(3) * 10; ax.Units = u;
+    f = mm / w;
+end
+
+function [x, y] = norm_to_data(ax, xn, yn)
+% Normalized axes position to data units. Rotated text placed in normalized
+% (or centimetre) units exports about 0.12 mm right of the same text placed
+% in data units (MATLAB R2025b and R2026b, measured 14 Nov 2026), so the event
+% labels are positioned in data units, as in Figure 2.
+x = lim_at(xlim(ax), xn, ax.XScale, ax.XDir);
+y = lim_at(ylim(ax), yn, ax.YScale, ax.YDir);
+end
+
+function v = lim_at(l, f, scale, dir)
+if strcmp(dir, 'reverse'), f = 1 - f; end
+if strcmp(scale, 'log'), v = 10.^(log10(l(1)) + f * diff(log10(l)));
+else, v = l(1) + f * diff(l); end
 end

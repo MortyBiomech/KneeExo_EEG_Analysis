@@ -101,18 +101,19 @@ fig = figure('Units', 'centimeters', 'Position', [1 1 figW figH], 'Color', 'w', 
     'PaperPositionMode', 'auto');
 ax = axes(fig, 'Units', 'centimeters', 'Position', [L.left L.bottom L.w L.h]);
 hold(ax, 'on');
-plot(ax, [0.5 shown(end)+0.5], [0 0], ':', 'Color', [0.5 0.5 0.5], 'LineWidth', 0.5);
-plot(ax, shown, excess(:, shown).', '-', 'Color', [0.65 0.65 0.65 0.6], 'LineWidth', 0.4);
-errorbar(ax, shown, mE(shown), sE(shown), 'k-', 'LineWidth', 0.9, 'CapSize', 2.5, ...
+plot(ax, [0.5 shown(end)+0.5], [0 0], ':', 'Color', [0.5 0.5 0.5], 'LineWidth', 0.5, 'Tag', 'nc_frame');   % reference line, 0.5 pt as the frame
+plot(ax, shown, excess(:, shown).', '-', 'Color', [0.65 0.65 0.65 0.6], 'LineWidth', 0.7, 'Tag', 'nc_keep_linewidth');   % participants, as Figure 2
+errorbar(ax, shown, mE(shown), sE(shown), 'k-', 'LineWidth', 1.25, 'CapSize', 2.5, ...
     'Marker', 'o', 'MarkerSize', 3, 'MarkerFaceColor', 'k', 'MarkerEdgeColor', 'k');
 yMax = ceil(max(excess(:, shown), [], 'all', 'omitnan'));
 yMin = floor(min(excess(:, shown), [], 'all', 'omitnan'));
 set(ax, 'XLim', [0.5 shown(end)+0.5], 'XTick', shown, 'YLim', [yMin yMax], ...
     'YTick', yMin:yMax, 'FontName', S.font, 'FontSize', S.fsTick, 'TickDir', 'in', ...
     'Box', 'off', 'LineWidth', S.lw);
-axisTitles(ax, 'Cycle within trial', 'Tracking error above plateau (deg)', S);
+axisTitles(ax, 'Cycle within trial', ['Tracking error above plateau (' char(176) ')'], S);
 
 if ~exist(cfg.figures, 'dir'), mkdir(cfg.figures); end
+apply_nc_figure_style(fig);   % NC minimums: Arial, text >= 5 pt, lines >= 1 pt
 exportgraphics(fig, fullfile(cfg.figures, [OUT_NAME '.pdf']), 'ContentType', 'vector', ...
     'BackgroundColor', 'white');
 exportgraphics(fig, fullfile(cfg.figures, [OUT_NAME '.png']), 'Resolution', 600, ...

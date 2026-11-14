@@ -1,9 +1,10 @@
-function files = save_figure(fig, baseName, outDir, formats, layout)
+function files = save_figure(fig, baseName, outDir, formats, layout, padding)
 % SAVE_FIGURE  Write one figure to a folder in several formats.
 %
 %   FILES = SAVE_FIGURE(FIG, BASENAME, OUTDIR)
 %   FILES = SAVE_FIGURE(FIG, BASENAME, OUTDIR, FORMATS)
 %   FILES = SAVE_FIGURE(FIG, BASENAME, OUTDIR, FORMATS, LAYOUT)
+%   FILES = SAVE_FIGURE(FIG, BASENAME, OUTDIR, FORMATS, LAYOUT, PADDING)
 %
 %   FIG      figure handle
 %   BASENAME file name without extension
@@ -12,6 +13,9 @@ function files = save_figure(fig, baseName, outDir, formats, layout)
 %            otherwise {'pdf','svg','png','fig'}
 %   LAYOUT   'bytype' (default) puts each format in its own subfolder of
 %            OUTDIR. 'flat' writes them all straight into OUTDIR.
+%   PADDING  vector formats only. Default 'tight' (EXPORTGRAPHICS crops to
+%            the drawn objects). 'figure' keeps the figure's own size, for a
+%            figure laid out on a page of exact millimetre dimensions.
 %
 %   FILES    cellstr of the full paths written
 %
@@ -38,6 +42,9 @@ function files = save_figure(fig, baseName, outDir, formats, layout)
     if ischar(formats)
         formats = {formats};
     end
+    if nargin < 6 || isempty(padding)
+        padding = 'tight';
+    end
     if nargin < 5 || isempty(layout)
         layout = 'bytype';
     end
@@ -50,6 +57,8 @@ function files = save_figure(fig, baseName, outDir, formats, layout)
     % Windows file name. Cluster labels come from an atlas and can contain
     % parentheses, commas and slashes.
     baseName = regexprep(char(baseName), '[<>:"/\|?*]', '_');
+
+    apply_nc_figure_style(fig);   % NC minimums: Arial, text >= 5 pt, lines >= 1 pt
 
     files = cell(1, numel(formats));
     for k = 1:numel(formats)
@@ -68,7 +77,7 @@ function files = save_figure(fig, baseName, outDir, formats, layout)
             case 'fig'
                 savefig(fig, files{k});
             case {'pdf', 'eps'}
-                exportgraphics(fig, files{k}, 'ContentType', 'vector');
+                exportgraphics(fig, files{k}, 'ContentType', 'vector', 'Padding', padding);
             case 'svg'
                 print(fig, fullfile(dest, baseName), '-dsvg', '-vector');
             case {'png', 'tif', 'tiff', 'jpg'}
