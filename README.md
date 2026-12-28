@@ -75,9 +75,10 @@ like every other code folder.
 | | Needs nothing | Needs the data release |
 |---|---|---|
 | Figure 2, its statistics and the mediation | yes | |
-| Figure 5, left parieto-occipital cluster | yes, redraws from the committed coupling files | tier 2 for the cycle-level data of both parieto-occipital clusters; the recomputed decompositions to rebuild it or to run another cluster |
+| Coupling of parieto-occipital power and tracking error (not in the manuscript) | yes, redraws from the committed coupling files | the recomputed decompositions to rebuild it or to run another cluster |
 | The trial-level cortical LMM (closing Results paragraphs) | yes, from the committed feature cache | the recomputed decompositions to rebuild the features |
 | Figures 3 and 4, the cluster ERSPs | | tier 2 |
+| Figure 5, parieto-occipital power against knee speed and tracking error | | tier 2 |
 | Epoching, clustering, precompute | | tiers 2 and 3 |
 | Import, cleaning, AMICA | | not from the shared files, see `code/README.md` |
 
@@ -97,7 +98,7 @@ copy of the data.
 | Folder | Produces | Its own README |
 |---|---|---|
 | `code/behaviour/` | perceived difficulty, tracking error, muscular effort, the mediation, Figure 2 | [yes](code/behaviour/README.md) |
-| `code/coupling/` | parieto-occipital power against tracking error across the movement cycle, Figure 5 | [yes](code/coupling/README.md) |
+| `code/coupling/` | trial-level coupling of parieto-occipital power and tracking error, not in the manuscript | [yes](code/coupling/README.md) |
 | `code/lmm21/` | whether trial-level cortical band power predicts perceived difficulty, the closing Results paragraphs | [yes](code/lmm21/README.md) |
 | `code/figures/` | Figures 3 and 4, the cluster ERSPs, and the statistics reports | |
 
@@ -142,7 +143,7 @@ git submodule update --init
 
 ## Data availability
 
-The derived data needed to reproduce Figure 2, Figure 5 and the trial-level
+The derived data needed to reproduce Figure 2, the coupling analysis and the trial-level
 cortical LMM is committed in `data/derived/`; see
 [`data/README.md`](data/README.md) for what each file is and what wrote it.
 

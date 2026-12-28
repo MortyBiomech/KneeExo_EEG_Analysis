@@ -34,9 +34,10 @@ of that name at any depth and silently excludes `code/figures/` as well.
 
 ## Quick start
 
-**To reproduce Figures 3 and 4** you need tier 2 of the data release and nothing else.
-Set it up as described under **Data release**, open `figures/run_figure3.m`, press Run, and the script puts itself on the path. No
-preprocessing, no AMICA, no clustering.
+**To reproduce Figures 3, 4 and 5** you need tier 2 of the data release and nothing else.
+Set it up as described under **Data release**, open `figures/run_figure3.m`,
+`figures/run_figure4.m` or `figures/run_figure5_paper.m`, press Run, and the script puts
+itself on the path. No preprocessing, no AMICA, no clustering.
 
 **Three analyses need nothing at all**, because their inputs are committed in
 `data/derived/`:
@@ -44,7 +45,7 @@ preprocessing, no AMICA, no clustering.
 | Run this | Produces | Reads |
 |---|---|---|
 | `behaviour/run_results_behaviour.m` | Figure 2, its statistics, the mediation | four small tables |
-| `coupling/run_cross_correlation.m` | Figure 5, left parieto-occipital | the pairing, the warped error, the stored result |
+| `coupling/run_cross_correlation.m` | the coupling of parieto-occipital power and tracking error, not in the manuscript | the pairing, the warped error, the stored result |
 | `lmm21/run_lmm21.m` | the closing Results paragraphs and the supplementary tables | the cached feature table |
 
 Each of the three rebuilds its inputs from the decompositions instead if you ask it to,
@@ -92,7 +93,7 @@ STUDY ──► preclustered STUDY ──► one clustering solution per region
   │                                                    │
   │                                                    ├──► coupling/
   │                                                    │    run_cross_correlation.m     C1
-  │                                                    │       Figure 5
+  │                                                    │       not in the manuscript
   │                                                    │
   │                                                    └──► lmm21/run_lmm21.m          L1
   │                                                            closing Results paragraphs
@@ -130,10 +131,20 @@ single-trial decompositions, and neither feeds anything downstream:
 
 | # | Analysis | Entry point | Reads | Writes | README |
 |---|---|---|---|---|---|
-| C1 | Power against tracking error across the movement cycle | `coupling/run_cross_correlation.m` | `.icatimef` (stage 5), the epoched experiment data (stage 2), the STUDY (stage 4), `SUBJECTS_ICS` | Figure 5, `epoch_pairing_map.mat`, `tracking_error_warped.mat`, `figure5_coupling_<cluster>.mat` | [`coupling/README.md`](coupling/README.md) |
+| C1 | Power against tracking error across the movement cycle | `coupling/run_cross_correlation.m` | `.icatimef` (stage 5), the epoched experiment data (stage 2), the STUDY (stage 4), `SUBJECTS_ICS` | the coupling figure, `epoch_pairing_map.mat`, `tracking_error_warped.mat`, `figure5_coupling_<cluster>.mat` | [`coupling/README.md`](coupling/README.md) |
 | L1 | Does trial-level cortical band power predict the rating? | `lmm21/run_lmm21.m` | `.icatimef` (stage 5), `behaviour_table.mat` (B1), `SUBJECTS_ICS`, `epoch_pairing_map.mat` (C1) | `lmm21_features.mat`, the cluster tests, the 21 intervals, the sensitivity grid, two LaTeX tables | [`lmm21/README.md`](lmm21/README.md) |
 
-**Their dependencies differ, which matters if you are running only one of them.** C1 needs
+**Figure 5** has four steps in `figures/`, run in this order. The results of the first three
+are in tier 2, so the last one is enough to redraw the figure.
+
+| Entry point | Does |
+|---|---|
+| `run_figure5.m` | builds the cycle-level power, error, speed and EMG from the `.icatimef` files, and an earlier layout of the figure |
+| `run_figure5_timelock.m` | correlations and lags between power, knee speed and tracking error |
+| `run_figure5_timelock_cycleshift.m` | the test of the peak correlations with shifted cycles |
+| `run_figure5_paper.m` | Figure 5 and its supplementary figures `figureS_speed_error` and `figureS_po_timelock` |
+
+**The dependencies of C1 and L1 differ, which matters if you run only one of them.** C1 needs
 stage 2, stage 4 and stage 5 but never touches the behaviour tables. L1 needs stage 5 and
 the behaviour table from B1, and it needs the epoch pairing, which is a C1 artefact: it is
 built by `coupling/build_epoch_pairing.m` and cached in `data/derived`. So L1 is downstream
@@ -170,7 +181,7 @@ set of reported clusters and you re-run stage 7 and redraw every figure.
 | `compute/` | ERSP statistics, producing the `.mat` files the figures read |
 | `figures/` | the manuscript figures, the statistics reports, and the FDR family. Its output goes to `<repo>/figures/`, which is a different folder |
 | `behaviour/` | perceived difficulty, tracking error, muscular effort, mediation, Figure 2. See `behaviour/README.md` |
-| `coupling/` | parieto-occipital band power against tracking error across the movement cycle, Figure 5. See `coupling/README.md` |
+| `coupling/` | trial-level coupling of parieto-occipital band power and tracking error, not in the manuscript. See `coupling/README.md` |
 | `lmm21/` | whether trial-level cortical band power predicts perceived difficulty over and above pressure, error and effort. No figure; it produces the closing Results paragraphs and a supplementary table. See `lmm21/README.md` |
 | `common/` | helpers that more than one analysis needs and that belong to none of them: `bh_fdr.m`, Benjamini and Hochberg; `within_subject_scale.m`, within-participant centring and z scoring |
 | `vendor/` | third-party and forked functions that run, each with its licence. See `vendor/README.md` |
@@ -281,8 +292,8 @@ datasets are shared rather than only the raw data.
 
 | Tier | Contents | Where | Reproduces |
 |---|---|---|---|
-| 1 | code, event tables, encoder events, component selection, the three behaviour tables, the precomputed Figure 2 curves, the epoch pairing, the warped tracking error, the stored Figure 5 result and the `lmm21` feature cache | this repository | the later stages given tier 2, and on its own the whole behavioural Results including Figure 2, Figure 5 for the left parieto-occipital cluster, and the whole trial-level cortical LMM |
-| 2 | the STUDY files with the clustering solutions, the epoched EEG datasets, and `repository_files`: the ERSP statistics of the eight clusters, the band p-value family and the cycle-level files behind Figure 5 | `derivatives/7_STUDY`, `derivatives/5_single-subject-EEG-analysis/Epoched_data`, `derivatives/repository_files` | Figures 3 and 4 exactly, Figure 5 for both parieto-occipital clusters, and the `.icatimef` files by running stage 5 |
+| 1 | code, event tables, encoder events, component selection, the three behaviour tables, the precomputed Figure 2 curves, the epoch pairing, the warped tracking error, the stored coupling result and the `lmm21` feature cache | this repository | the later stages given tier 2, and on its own the whole behavioural Results including Figure 2, the coupling analysis for the left parieto-occipital cluster, and the whole trial-level cortical LMM |
+| 2 | the STUDY files with the clustering solutions, the epoched EEG datasets, and `repository_files`: the ERSP statistics of the eight clusters, the band p-value family and the cycle-level files behind Figure 5 | `derivatives/7_STUDY`, `derivatives/5_single-subject-EEG-analysis/Epoched_data`, `derivatives/repository_files` | Figures 3, 4 and 5 exactly, and the `.icatimef` files by running stage 5 |
 | 3 | `sub-N_cleaned_with_ICA.set` with AMICA weights, DIPFIT and ICLabel, and the master tables with the per-subject files | `derivatives/5_single-subject-EEG-analysis`, `derivatives/7_Master_Tables` | epoching and clustering onwards, and the cycle-resolved panels of Figure 2 |
 | 4 | raw EEG, EMG and motion recordings in BIDS, the stage 2 per-trial data (`Trials_Info.mat`, `Epochs_FlextoFlex_based.mat`), and the PAM force and knee torque of six participants | `sub-05` to `sub-18`, `derivatives/6_Trials_Info_and_Epoched_data`, `derivatives/9_EXP_Analysis` | the master tables, the PAM force figure, and new analyses from the raw signals |
 

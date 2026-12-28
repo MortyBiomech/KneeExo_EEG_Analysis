@@ -1,7 +1,8 @@
 # `code/coupling/`
 
 Coupling between parieto-occipital band power and knee tracking error across the
-movement cycle. Produces Figure 5.
+movement cycle. This analysis is not in the manuscript. Figure 5 of the manuscript
+is drawn by `code/figures/run_figure5_paper.m`.
 
 ## The question, and why the obvious analysis does not answer it
 

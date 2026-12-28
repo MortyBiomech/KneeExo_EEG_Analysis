@@ -526,7 +526,9 @@ topEdge = mB + mH + L.evRow;
 L.H = topEdge + 5;
 aLeft = L.letter + L.yl; wfW = (L.W - 2 - aLeft - L.gap - L.yl) / 2;
 bLeft = aLeft + wfW + L.gap + L.yl;
-pW = 36; cLeft = aLeft; d1Left = cLeft + pW + L.gap + 4 + L.yl; d2Left = d1Left + pW + 3;
+% bottom row spans the width of the top row: c under a, d (two plots) under b
+dPairGap = 3; cW = wfW; dW = (wfW - dPairGap) / 2;
+cLeft = aLeft; d1Left = bLeft; d2Left = d1Left + dW + dPairGap;
 fig = figure('Color', 'w', 'Units', 'centimeters', 'Position', [2 2 L.W/10 L.H/10], ...
     'Renderer', p.plot.renderer);
 n = numel(I);
@@ -565,12 +567,13 @@ for r = 1:2
 end
 
 % ---- c and d, paired scalars ------------------------------------------------------
-pspec = {'mspd', 'Cycle mean', 'c', cLeft; 'pkF', 'Peak in flexion', 'd', d1Left; ...
-         'pkE', 'Peak in extension', '', d2Left};
+pspec = {'mspd', 'Cycle mean', 'c', cLeft, cW; 'pkF', 'Peak in flexion', 'd', d1Left, dW; ...
+         'pkE', 'Peak in extension', '', d2Left, dW};
 v = [Bs.mspd(I); Ws.mspd(I)]; ylC = [min(v) - 0.15*range(v), max(v) + 0.45*range(v)];
 v = [Bs.pkF(I); Ws.pkF(I); Bs.pkE(I); Ws.pkE(I)]; ylD = [min(v) - 0.1*range(v), max(v) + 0.35*range(v)];
 for q = 1:3
     f = pspec{q, 1}; left = pspec{q, 4};
+    pW = pspec{q, 5};
     ax = mm_axes(fig, L, left, pB, pW, pH);
     b = Bs.(f)(I); w = Ws.(f)(I);
     for j = 1:n

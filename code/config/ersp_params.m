@@ -399,6 +399,13 @@ function p = ersp_params()
 % xlabel()/ylabel() placement.
     p.plot.xLabelGapMM = 0.5;
     p.plot.yLabelGapMM = 0.5;
+% Axis tick length, in mm, the same in every figure (23 Dec 2026): the length
+% used in Figure 5. Applied by SET_TICK_LENGTH_MM, because MATLAB's own
+% TickLength is a fraction of the longer axes side and so varies with panel size.
+    p.plot.tickLengthMM = 0.93;
+% Extra distance, in mm, between the x axis and its tick labels, on top of
+% MATLAB's default. Used by run_figureS_speed_harmonics.
+    p.plot.xTickLabelExtraGapMM = 1;
 % Dashed vertical line marking the FlxE/ExtS event inside each panel (see
 % draw_mid_event_line in PLOT_QC_SANITY). Gray rather than the
 % magenta used for significance outlines, so it reads as a timing
