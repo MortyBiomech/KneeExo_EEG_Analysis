@@ -214,6 +214,30 @@ choosing which XDF files to place in the raw data folder in the first place,
 which is a decision that survives in the deposited data instead of living in a
 dialog box. Kept because it documents what that manual step used to ask.
 
+## Superseded coupling analysis, `coupling/`
+
+An earlier cross-correlation of parieto-occipital power and tracking error, as
+recorded and after removing the condition mean from every trial. It is not in
+the paper. Figure 5 now comes from the `run_figure5*.m` scripts in `figures/`,
+which compare power with knee speed and with tracking error in the same way.
+
+| File | What it did |
+|---|---|
+| `run_cross_correlation.m` | the entry point |
+| `prepare_trial_matrices.m` | band average, one row per trial or cycle, split by condition |
+| `crosscorr_permutation.m` | the group correlation and its trial-shuffled null |
+| `xcorr_pearson.m` | Pearson correlation at every lag, over the overlap |
+| `plot_figure5_coupling.m` | the three-panel figure |
+| `figure5b_per_participant.m` | the lagged correlation for each participant |
+| `figure5_qc_trial_level.m` | checks of that figure and a test on trial averages |
+
+The files are unchanged, so their setup lines still expect the old location in
+`code/coupling/` and they do not run from here. The analysis runs as it was in
+release `v1.0.0`, except the last two files, which were added after it. Its stored
+result is `data/derived/figure5_coupling_Left_Parieto_Occipital.mat`, its
+settings are still in `coupling/coupling_config.m`, and the preparation steps it
+used are live in `coupling/`.
+
 ## Superseded behaviour, EMG and tracking code
 
 All of these predate `code/behaviour/`. They fall into two groups, and the

@@ -239,9 +239,8 @@ Methods notes, where the Benjamini-Hochberg values in the Figure 5 paragraph
 were computed by hand. Those notes are kept with the manuscript, not in this
 repository.
 
-The reader is `load_cluster_power`, borrowed from `coupling/` unchanged. Using one
-reader for both analyses is what lets the Methods say the null and the
-cross-correlation describe the same signal.
+The reader is `load_cluster_power` in `coupling/`. Figure 5 reads the same `.icatimef`
+files with its own code in `figures/run_figure5.m`, and uses the same epoch pairing.
 
 ## Running it
 

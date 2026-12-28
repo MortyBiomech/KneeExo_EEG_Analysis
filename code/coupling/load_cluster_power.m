@@ -36,7 +36,7 @@ function pow = load_cluster_power(paths, subjects, pairing, clusterName, opts)
 %     warpFrac     fraction of the cycle at which extension begins
 %     cluster      CLUSTERNAME
 %
-%   See also BUILD_EPOCH_PAIRING, RUN_CROSS_CORRELATION.
+%   See also BUILD_EPOCH_PAIRING, ENSURE_COUPLING_INPUTS.
 %
 %   Part of the KneeExo-EEG analysis code.
 

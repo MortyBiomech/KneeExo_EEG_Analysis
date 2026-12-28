@@ -88,7 +88,7 @@ L.nFeatures = size(L.clusters, 1) * numel(L.bandNames);
 L.applyErspQC = true;
 
 % Observation level. Movement cycles are averaged within a trial before
-% anything else, which matches the behaviour table, the coupling analysis and
+% anything else, which matches the behaviour table and
 % the level the rating is given at.
 L.aggregate = 'trial';
 

@@ -12,7 +12,7 @@
 %   carry the mean. Only cycle numbers reached by at least half of the
 %   participants are drawn.
 %
-%   Data: the warped tracking error of the coupling analysis
+%   Data: the warped tracking error from code/coupling
 %   (data/derived/tracking_error_warped.mat, from ensure_coupling_inputs).
 %   Same computation as Figure 2 of
 %   code/coupling/checks/tracking_error_within_trial.m, restyled.

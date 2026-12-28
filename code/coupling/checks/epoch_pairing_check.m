@@ -1,6 +1,6 @@
 %EPOCH_PAIRING_CHECK  Audit the join between EEG and experiment epochs.
 %
-%   Everything in the coupling analysis rests on one claim: that row k of the
+%   Everything that compares power with tracking error rests on one claim: that row k of the
 %   power matrix and row k of the tracking error matrix describe the same
 %   movement cycle. This script tests that claim and prints the evidence, so it
 %   can be run before anyone trusts a coupling number.
@@ -31,7 +31,7 @@
 %
 %   Open this file and press Run.
 %
-%   See also COUPLING_CONFIG, ENSURE_COUPLING_INPUTS, RUN_CROSS_CORRELATION.
+%   See also COUPLING_CONFIG, ENSURE_COUPLING_INPUTS.
 %
 %   Part of the KneeExo-EEG analysis code.
 
@@ -189,7 +189,7 @@ end
 %  ---------------------------------------------------------------------------
 fprintf('%s\n', repmat('=', 1, 88));
 if isempty(problems)
-    fprintf('No problems found. The pairing supports a coupling analysis.\n');
+    fprintf('No problems found. The pairing is sound.\n');
 else
     fprintf('%d point(s) to note:\n', numel(problems));
     for k = 1:numel(problems)

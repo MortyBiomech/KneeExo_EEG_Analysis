@@ -48,7 +48,7 @@ function trk = build_warped_tracking_error(paths, subjects, targetPct, warpFrac,
 %     flagOutlier  [nEpochs x 1] logical, unusual transition fraction
 %     pct          TARGETPCT, repeated for convenience
 %
-%   See also BUILD_EPOCH_PAIRING, RUN_CROSS_CORRELATION.
+%   See also BUILD_EPOCH_PAIRING, ENSURE_COUPLING_INPUTS.
 %
 %   Part of the KneeExo-EEG analysis code.
 

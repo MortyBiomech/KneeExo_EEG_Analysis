@@ -1,19 +1,20 @@
 function C = coupling_config(cfg)
-%COUPLING_CONFIG  Every setting the coupling analysis uses, in one place.
+%COUPLING_CONFIG  Settings and folders of the shared preparation steps.
 %
 %   C = COUPLING_CONFIG(CFG) returns the settings, the folders and the output
-%   file names for the coupling analysis. Both RUN_CROSS_CORRELATION and
-%   CHECKS/EPOCH_PAIRING_CHECK read from here, so the two can never disagree
+%   file names that pair the EEG with the experiment data. The Figure 5 scripts
+%   and CHECKS/EPOCH_PAIRING_CHECK read from here, so they can never disagree
 %   about which cluster, which participants or which files they are working on.
 %
-%   Change the analysis here. The entry point carries only the run-time choices,
-%   namely whether to rebuild the cached inputs and whether to reuse a cached
-%   result.
+%   The lag, aggregation, permutation and stored-result settings further down
+%   belong to the earlier cross-correlation analysis in code/archive/coupling.
+%   They are kept so that this file still describes how its stored result was
+%   made. No reported result depends on them.
 %
 %   A field of the same name in CFG always wins over the fallback path below, so
 %   a deployment that stores the raw data elsewhere needs no edit in this file.
 %
-%   See also RUN_CROSS_CORRELATION, ENSURE_COUPLING_INPUTS.
+%   See also ENSURE_COUPLING_INPUTS, EPOCH_PAIRING_CHECK.
 %
 %   Part of the KneeExo-EEG analysis code.
 

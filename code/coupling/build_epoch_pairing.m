@@ -26,7 +26,7 @@ function pairing = build_epoch_pairing(paths, subjects, opts)
 %   residual distance is returned, so the quality of every match is auditable.
 %
 %   PATHS must have the fields ICATIMEF, EPOCHS and STUDY, as built by
-%   RUN_CROSS_CORRELATION. SUBJECTS is a vector of participant numbers.
+%   COUPLING_CONFIG. SUBJECTS is a vector of participant numbers.
 %
 %   OPTS fields:
 %     studyName     name of the clustering STUDY to read UREVENT from. The
@@ -59,7 +59,7 @@ function pairing = build_epoch_pairing(paths, subjects, opts)
 %   assumption is usually true and fails silently when it is not. An explicit
 %   row index removes it, and the uniqueness of the mapping is checked here.
 %
-%   See also RUN_CROSS_CORRELATION, EPOCH_PAIRING_CHECK.
+%   See also ENSURE_COUPLING_INPUTS, EPOCH_PAIRING_CHECK.
 %
 %   Part of the KneeExo-EEG analysis code.
 

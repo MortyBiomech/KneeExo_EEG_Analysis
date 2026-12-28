@@ -75,7 +75,6 @@ like every other code folder.
 | | Needs nothing | Needs the data release |
 |---|---|---|
 | Figure 2, its statistics and the mediation | yes | |
-| Coupling of parieto-occipital power and tracking error (not in the manuscript) | yes, redraws from the committed coupling files | the recomputed decompositions to rebuild it or to run another cluster |
 | The trial-level cortical LMM (closing Results paragraphs) | yes, from the committed feature cache | the recomputed decompositions to rebuild the features |
 | Figures 3 and 4, the cluster ERSPs | | tier 2 |
 | Figure 5, parieto-occipital power against knee speed and tracking error | | tier 2 |
@@ -98,9 +97,9 @@ copy of the data.
 | Folder | Produces | Its own README |
 |---|---|---|
 | `code/behaviour/` | perceived difficulty, tracking error, muscular effort, the mediation, Figure 2 | [yes](code/behaviour/README.md) |
-| `code/coupling/` | trial-level coupling of parieto-occipital power and tracking error, not in the manuscript | [yes](code/coupling/README.md) |
+| `code/coupling/` | no result of its own. It matches each EEG movement cycle to its tracking error, for Figure 5 and the cortical LMM | [yes](code/coupling/README.md) |
 | `code/lmm21/` | whether trial-level cortical band power predicts perceived difficulty, the closing Results paragraphs | [yes](code/lmm21/README.md) |
-| `code/figures/` | Figures 3 and 4, the cluster ERSPs, and the statistics reports | |
+| `code/figures/` | Figures 3 and 4, the cluster ERSPs, Figure 5, parieto-occipital power against knee speed and tracking error, and the statistics reports | |
 
 The stages that feed them, from raw XDF to the time-frequency decompositions,
 are in `code/data_processing/`, `code/precompute/`, `code/study/` and
@@ -143,8 +142,7 @@ git submodule update --init
 
 ## Data availability
 
-The derived data needed to reproduce Figure 2, the coupling analysis and the trial-level
-cortical LMM is committed in `data/derived/`; see
+The derived data needed to reproduce Figure 2 and the trial-level cortical LMM is committed in `data/derived/`; see
 [`data/README.md`](data/README.md) for what each file is and what wrote it.
 
 The rest is one BIDS dataset, described tier by tier in `code/README.md`. It

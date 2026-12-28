@@ -29,7 +29,7 @@ data/
     ├── figure2_precomputed.mat                 cycle curves and permutation results  0.4 MB
     ├── epoch_pairing_map.mat                   EEG epoch to experiment epoch  0.4 MB
     ├── tracking_error_warped.mat               error on the EEG cycle axis   20.2 MB
-    ├── figure5_coupling_Left_Parieto_Occipital.mat   the stored coupling result  0.5 MB
+    ├── figure5_coupling_Left_Parieto_Occipital.mat   result of an archived analysis  0.5 MB
     └── lmm21_features.mat                      the 21 trial-level features  0.4 MB
 ```
 
@@ -92,12 +92,14 @@ results in stage 6.
 ## The eight committed outputs
 
 Eight files here are outputs, and they are committed anyway. Together they mean
-that three whole analyses run on a fresh clone with nothing downloaded:
+that two whole analyses run on a fresh clone with nothing downloaded, and that Figure 5
+can be rebuilt without repeating the matching of the two data streams:
 
 | Committed for | Files | Lets you run |
 |---|---|---|
 | behaviour | `emg_master_index.mat`, `trk_master_index.mat`, `behaviour_table.mat`, `figure2_precomputed.mat` | `behaviour/run_results_behaviour.m`, so every behavioural number, every statistic, the whole mediation and all of Figure 2 |
-| coupling | `epoch_pairing_map.mat`, `tracking_error_warped.mat`, `figure5_coupling_Left_Parieto_Occipital.mat` | `coupling/run_cross_correlation.m`, so the coupling figure redraws for the left parieto-occipital cluster |
+| the EEG to experiment match | `epoch_pairing_map.mat`, `tracking_error_warped.mat` | `figures/run_figureS_startup.m` on its own. `figures/run_figure5.m` and `lmm21/` also read them, together with the `.icatimef` files |
+| an archived analysis | `figure5_coupling_Left_Parieto_Occipital.mat` | nothing in the paper, see below |
 | the trial-level LMM | `lmm21_features.mat` | `lmm21/run_lmm21.m`, so the cluster tests, the 21 intervals and the sensitivity grid all run |
 
 The test they pass is not "cannot be recomputed". It is **cannot be recomputed
@@ -131,8 +133,7 @@ onset. Built once by `coupling/build_epoch_pairing.m`, which needs EEGLAB and
 the per-participant datasets. It reads the `urevent` tables rather than any
 cluster solution, so **the same map serves every cluster** and does not need
 rebuilding when the cluster changes. `lmm21/` reads it too. See
-`code/coupling/README.md` for why this step is what makes the coupling analysis
-defensible at all.
+`code/coupling/README.md` for why this step is needed.
 
 **`tracking_error_warped.mat`**
 The tracking error resampled onto the movement-cycle axis the EEG actually
@@ -142,11 +143,11 @@ below. It is rebuilt automatically if the cached error sits on a different
 cycle axis from the EEG.
 
 **`figure5_coupling_Left_Parieto_Occipital.mat`**
-The stored cross-correlation result, so the coupling figure redraws without the
-`.icatimef` files, the same way `figure2_precomputed.mat` works for Figure 2.
-One file per cluster, and only the left parieto-occipital cluster is committed,
-because only one cluster is analysed per run. Running another cluster needs
-the `.icatimef` files from stage 5.
+The stored result of an earlier cross-correlation of parieto-occipital power and
+tracking error. The analysis is not in the paper and its code is in
+`code/archive/coupling/`. **It is not the data behind Figure 5**, which is in
+`derivatives/repository_files` of the shared dataset. No current script reads
+this file.
 
 **`lmm21_features.mat`**
 The 21 trial-level cortical features, seven clusters by three bands, with the
@@ -225,13 +226,10 @@ two manual steps and are the reason this folder exists, and they are large only
 in aggregate; no single file in them reaches 2.1 MB.
 
 `tracking_error_warped.mat` is the one genuinely large file, and it is
-grandfathered rather than justified. **The coupling figure does not need it.**
-`run_cross_correlation` loads `figure5_coupling_<cluster>.mat`, 0.5 MB, and
-returns before `ensure_coupling_inputs` is ever called, so the redraw path never
-touches the warped error. It is needed only to rebuild the analysis, and a
-rebuild needs the single-trial decompositions as well, so anyone doing that has
-the deposit already. If this folder ever has to shrink, this file is the first
-thing to move and the cheapest to lose.
+grandfathered rather than justified. `figures/run_figureS_startup.m` reads it,
+and so do the scripts that build the cycle-level files behind Figure 5. It can
+be rebuilt from the stage 2 data and the `.icatimef` files. If this folder ever
+has to shrink, this file is the first thing to move.
 
 Binary `.mat` files do not delta well in git, so every rebuild of that file adds
 another 20 MB to the history permanently. Rebuild it deliberately, not as a side
@@ -328,7 +326,7 @@ request. `code/README.md` gives the conditions and says where each part sits in 
 
 | Tier | Contents | Reproduces |
 |---|---|---|
-| 1 | this folder, plus the code | the whole behavioural Results including Figure 2, the coupling analysis for the left parieto-occipital cluster, and the whole trial-level cortical LMM, all on its own. Then the later stages, given tier 2 |
+| 1 | this folder, plus the code | the whole behavioural Results including Figure 2, and the whole trial-level cortical LMM, all on its own. Then the later stages, given tier 2 |
 | 2 | the STUDY files with the clustering solutions; the epoched EEG datasets; the ERSP statistics and the cycle-level files behind Figure 5 | Figures 3, 4 and 5 exactly, and the `.icatimef` files by running stage 5. The behavioural numbers already come from tier 1 |
 | 3 | cleaned `.set` with AMICA, DIPFIT and ICLabel; the master tables with the per-subject `emg_master_sub-<N>.mat` and `trk_master_sub-<N>.mat` | epoching and clustering onwards, and the cycle-resolved panels of Figure 2 |
 | 4 | raw EEG, EMG and motion recordings in BIDS; the stage 2 per-trial data; the PAM force and knee torque of six participants | the master tables, the PAM force figure, and new analyses from the raw signals |

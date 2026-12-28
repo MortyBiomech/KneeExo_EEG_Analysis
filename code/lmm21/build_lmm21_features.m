@@ -76,7 +76,7 @@ for c = 1:nCl
     colNames = cellfun(@(b) sprintf('%s_%s', abbr, b), L.bandNames, ...
         'UniformOutput', false);
 
-    % LOAD_CLUSTER_POWER is the coupling analysis's reader, reused unchanged.
+    % LOAD_CLUSTER_POWER is in code/coupling.
     % Using one reader for both analyses is what lets the Methods say that the
     % null and the cross-correlation describe the same signal.
     pow = load_cluster_power(L.paths, L.subjects, pairing, clusterName, ...

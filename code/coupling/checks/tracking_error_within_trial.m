@@ -1,6 +1,6 @@
 %TRACKING_ERROR_WITHIN_TRIAL  How tracking error changes over the cycles of a trial.
 %
-%   Two figures from the warped tracking error of the coupling analysis (no EEG
+%   Two figures from the warped tracking error (no EEG
 %   needed beyond the cached epoch pairing, which is used only to restrict the
 %   trials when USE_EEG_TRIALS_ONLY is true).
 %

@@ -35,7 +35,7 @@
 %             cycle), dB, band average (theta 4-<8 Hz, alpha 8-<14 Hz). This is
 %             the Figure 3/4 pipeline kept at cycle level.
 %     error   absolute knee tracking error (deg) of the same cycle, through the
-%             epoch pairing map of the coupling analysis.
+%             epoch pairing map (code/coupling).
 %     cycles  the first SKIP_FIRST_CYCLES cycles of each trial are excluded,
 %             because tracking error is elevated while the participant locks on
 %             to the target (tracking_error_within_trial.m); cycles of trials

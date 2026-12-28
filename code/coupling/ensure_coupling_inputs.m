@@ -1,5 +1,5 @@
 function in = ensure_coupling_inputs(C, opts)
-%ENSURE_COUPLING_INPUTS  Build or load the cached inputs of the coupling analysis.
+%ENSURE_COUPLING_INPUTS  Build or load the epoch pairing, tracking error and power.
 %
 %   IN = ENSURE_COUPLING_INPUTS(C) returns the epoch pairing and the warped
 %   tracking error, building either one if its cache is missing or stale and
@@ -27,7 +27,7 @@ function in = ensure_coupling_inputs(C, opts)
 %   Building the pairing needs EEGLAB, because it reads the urevent tables
 %   through POP_LOADSTUDY. Nothing else here does.
 %
-%   See also COUPLING_CONFIG, CHECK_COUPLING_PATHS, RUN_CROSS_CORRELATION, EPOCH_PAIRING_CHECK.
+%   See also COUPLING_CONFIG, CHECK_COUPLING_PATHS, EPOCH_PAIRING_CHECK.
 %
 %   Part of the KneeExo-EEG analysis code.
 
@@ -163,7 +163,7 @@ function s = coupling_stamp(C)
 %   This mirrors behaviour/build_stamp.m. If that function is generalised to
 %   take an arbitrary builder path, replace this with a call to it.
 
-builderFile = which('run_cross_correlation');
+builderFile = which('ensure_coupling_inputs');
 info        = dir(builderFile);
 
 s = struct();

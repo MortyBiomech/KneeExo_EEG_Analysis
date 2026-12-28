@@ -85,7 +85,7 @@ is where to look before assuming that.
 | Toolbox | Needed for |
 | --- | --- |
 | Statistics and Machine Learning | `fitlme`, `fitrm`, `friedman`, `signrank`, `coefCI`, `isoutlier`, `mad`, `knnsearch`, `meanEffectSize`, `prctile`, `iqr`. Needed by nearly every folder |
-| Signal Processing | `butter` and `filtfilt`, in `data_processing/extract_epochs.m` only, for the EMG linear envelope. Nothing else calls it, and `coupling/` deliberately avoids it because `xcorr_pearson` replaces `xcorr` |
+| Signal Processing | `butter` and `filtfilt`, in `data_processing/extract_epochs.m` only, for the EMG linear envelope. Nothing else calls it |
 | Image Processing | `bwboundaries`, in `compute/plot_qc_sanity.m`, for the significance mask outlines |
 | Parallel Computing | `parfor`, in the bootstrap of `compute/cluster_effect_size.m`. Without it the loop still runs, serially |
 

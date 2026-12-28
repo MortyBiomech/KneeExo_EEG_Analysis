@@ -19,11 +19,12 @@ abstract: >-
   group clustering, to the reported figures and statistics. It holds the
   behavioural analysis and the mediation of perceived difficulty through muscular
   effort and tracking error, the cycle-resolved cluster time-frequency analysis,
-  the coupling between parieto-occipital band power and tracking error, and a
+  the comparison of parieto-occipital band power with knee speed and tracking
+  error across the movement cycle, and a
   trial-level linear mixed model testing whether cortical band power explains
   perceived difficulty beyond effort and task performance. The derived data
-  committed alongside the code reproduces the behavioural results, the coupling
-  figure and the mixed model on a fresh clone with nothing downloaded. Written in
+  committed alongside the code reproduces the behavioural results
+  and the mixed model on a fresh clone with nothing downloaded. Written in
   MATLAB, building on EEGLAB and the BeMoBIL pipeline. It accompanies a
   manuscript in preparation.
 authors:

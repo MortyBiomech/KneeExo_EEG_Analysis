@@ -64,7 +64,7 @@
 %   run-time choices are below.
 %
 %   See also LMM21_CONFIG, BUILD_LMM21_FEATURES, CHECK_LMM21,
-%            RUN_RESULTS_BEHAVIOUR, RUN_CROSS_CORRELATION.
+%            RUN_RESULTS_BEHAVIOUR, LOAD_CLUSTER_POWER.
 %
 %   Part of the KneeExo-EEG analysis code.
 
