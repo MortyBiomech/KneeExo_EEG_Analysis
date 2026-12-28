@@ -35,7 +35,7 @@ of that name at any depth and silently excludes `code/figures/` as well.
 ## Quick start
 
 **To reproduce Figures 3 and 4** you need tier 2 of the data release and nothing else.
-Open `figures/run_figure3.m`, press Run, and the script puts itself on the path. No
+Set it up as described under **Data release**, open `figures/run_figure3.m`, press Run, and the script puts itself on the path. No
 preprocessing, no AMICA, no clustering.
 
 **Three analyses need nothing at all**, because their inputs are committed in
@@ -48,15 +48,16 @@ preprocessing, no AMICA, no clustering.
 | `lmm21/run_lmm21.m` | the closing Results paragraphs and the supplementary tables | the cached feature table |
 
 Each of the three rebuilds its inputs from the decompositions instead if you ask it to,
-which needs tier 2; rebuilding the behaviour tables from the raw data needs tiers 3 and 4.
+which needs the `.icatimef` files from stage 5; rebuilding the behaviour tables needs the
+per-trial data in tier 4.
 
 **To re-run the whole chain**, work down the stage table in order. Budget several hours per
 participant for AMICA and several hours for the ERSP precompute, and expect to sit in front
 of the machine twice in total: once for the flexion and extension editor in stage 2, once
 for the component review GUI in stage 4.
 
-You do not need to configure anything to reproduce figures. You need
-`config/local_paths.m` only to reach the raw recordings. See **Configuration**.
+You need `config/local_paths.m` only to reach the data release or your own copy of the
+recordings. See **Configuration**.
 
 ---
 
@@ -201,8 +202,8 @@ superseded code on the path, where `which` will find functions you did not mean 
 Do not save the repository folders into your MATLAB path. A saved path survives moving or
 re-cloning the repository and then silently runs a copy you are not editing.
 
-**To reach the raw data**, copy `config/local_paths_example.m` to `config/local_paths.m` and
-set `local.raw`. That file is gitignored, so your machine's paths never enter the
+**To reach the data**, copy `config/local_paths_example.m` to `config/local_paths.m` and
+set `local.raw`, to the `derivatives` folder if you use the data release. That file is gitignored, so your machine's paths never enter the
 repository. Every field is optional; the toolboxes are auto-detected from the MATLAB path.
 
 ---
@@ -272,7 +273,7 @@ reproduce. AMICA starts from a random initialisation, so two runs on identical i
 different unmixing matrices and different component numbering. `SUBJECTS_ICS` stores integer
 component indices and is therefore valid only for the deposited decomposition: re-running
 AMICA and then applying it would analyse the wrong components. This is why the post-AMICA
-datasets are published rather than only the raw data.
+datasets are shared rather than only the raw data.
 
 ---
 
@@ -281,11 +282,29 @@ datasets are published rather than only the raw data.
 | Tier | Contents | Where | Reproduces |
 |---|---|---|---|
 | 1 | code, event tables, encoder events, component selection, the three behaviour tables, the precomputed Figure 2 curves, the epoch pairing, the warped tracking error, the stored Figure 5 result and the `lmm21` feature cache | this repository | the later stages given tier 2, and on its own the whole behavioural Results including Figure 2, Figure 5 for the left parieto-occipital cluster, and the whole trial-level cortical LMM |
-| 2 | `.icatimef`, `SUBJECTS_ICS`, the STUDY files | DOI `<fill in>` | Figures 3 and 4 exactly, Figure 5 for any other cluster, and a rebuild of the `lmm21` features |
-| 3 | `sub-N_cleaned_with_ICA.set` with AMICA weights, DIPFIT and ICLabel, the epoched EEG datasets, and the per-subject master files | DOI `<fill in>` | clustering onwards, and the cycle-resolved panels of Figure 2 |
-| 4 | raw recordings in BIDS, and the stage 2 per-trial data | `<OpenNeuro accession>` | everything except the manual steps |
+| 2 | the STUDY files with the clustering solutions, the epoched EEG datasets, and `repository_files`: the ERSP statistics of the eight clusters, the band p-value family and the cycle-level files behind Figure 5 | `derivatives/7_STUDY`, `derivatives/5_single-subject-EEG-analysis/Epoched_data`, `derivatives/repository_files` | Figures 3 and 4 exactly, Figure 5 for both parieto-occipital clusters, and the `.icatimef` files by running stage 5 |
+| 3 | `sub-N_cleaned_with_ICA.set` with AMICA weights, DIPFIT and ICLabel, and the master tables with the per-subject files | `derivatives/5_single-subject-EEG-analysis`, `derivatives/7_Master_Tables` | epoching and clustering onwards, and the cycle-resolved panels of Figure 2 |
+| 4 | raw EEG, EMG and motion recordings in BIDS, the stage 2 per-trial data (`Trials_Info.mat`, `Epochs_FlextoFlex_based.mat`), and the PAM force and knee torque of six participants | `sub-05` to `sub-18`, `derivatives/6_Trials_Info_and_Epoched_data`, `derivatives/9_EXP_Analysis` | the master tables, the PAM force figure, and new analyses from the raw signals |
 
-Start from tier 2. Download it and point `cfg.raw` at it in `config/local_paths.m`.
+Tiers 2 to 4 are one BIDS dataset. It is not publicly available, to protect participant
+privacy. It is available from the corresponding author upon reasonable request, for
+non-commercial research under a data-use agreement. To use it:
+
+1. Set `local.raw` in `config/local_paths.m` to its `derivatives` folder. The stage folders
+   in there have the names the code expects.
+2. Copy the content of `derivatives/repository_files` into the root of your clone.
+
+**The `.icatimef` files are not shared.** They are 67 GB and `precompute/run_ersp_precompute.m`
+computes them again from the shared epoched datasets. The wavelet transform has no random
+part, so the result is the same up to rounding. You need them only to rebuild the coupling
+analysis or the `lmm21` features, or to repeat the ERSP statistics of stage 6.
+
+**The original XDF files are not shared**, because they hold the recording dates. Stages 1
+and 2 read those files, so they are here as a record of what was done and do not run on the
+BIDS recordings as they are.
+
+**Participants are written `sub-05` in the raw data and `sub-5` in `derivatives`** and in this
+code. The number is the same.
 
 ---
 

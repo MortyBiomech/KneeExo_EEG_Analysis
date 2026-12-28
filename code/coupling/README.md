@@ -45,9 +45,10 @@ The three raw folders are spelled out there rather than looked up in `cfg` by a
 generic field name. A name such as `epoched` means the single-subject EEG epochs
 in one part of this project and the epoched experiment streams in another, so a
 config lookup can silently resolve to the wrong tree and the analysis then reads
-the right file name out of it. `coupling_config` therefore checks, before
-anything else runs, that each folder holds the file that identifies it, for
-every participant, and names what is missing if it does not.
+the right file name out of it. `check_coupling_paths` therefore checks, before
+any of these files is read, that each folder holds the file that identifies it, for
+every participant, and names what is missing if it does not. Drawing a stored
+result reads none of them, so it needs no data folder.
 
 ## Two ways in
 
@@ -77,6 +78,7 @@ whether the join is sound before any correlation is computed.
 | 6 | `plot_figure5_coupling.m` | the figure |
 
 Supporting files: `coupling_config.m` holds the settings,
+`check_coupling_paths.m` checks the data folders before they are read,
 `ensure_coupling_inputs.m` builds or loads steps 1 to 3, `read_cycle_axis.m`
 reads the movement-cycle axis from a time-frequency file without loading any
 component data, and `xcorr_pearson.m` is the numerical core used by step 5.
@@ -254,8 +256,8 @@ mean instead.
 
 With those three `.mat` files present the figure redraws without the
 `.icatimef` files, the same way `figure2_precomputed.mat` works for Figure 2.
-The inputs that stay in the data deposit are the per-participant `.icatimef`
-files and the epoched experiment data.
+The epoched experiment data is in the data release. The per-participant
+`.icatimef` files are not; stage 5 computes them again.
 
 ## Dependencies
 

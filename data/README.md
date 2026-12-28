@@ -146,11 +146,11 @@ The stored cross-correlation result, so Figure 5 redraws without the
 `.icatimef` files, the same way `figure2_precomputed.mat` works for Figure 2.
 One file per cluster, and only the left parieto-occipital cluster is committed,
 because only one cluster is analysed per run. Running another cluster needs
-tier 2.
+the `.icatimef` files from stage 5.
 
 **`lmm21_features.mat`**
 The 21 trial-level cortical features, seven clusters by three bands, with the
-build audit. Rebuilding needs tier 2 and a few minutes per cluster, so the
+build audit. Rebuilding needs the `.icatimef` files and a few minutes per cluster, so the
 cache is what lets the model run on a fresh clone. It carries a feature version
 and a cluster list, and `run_lmm21` **refuses** a cache that does not match the
 configuration rather than loading it and misreading it, which is the strongest
@@ -207,10 +207,11 @@ The master tables are the clearest case. `cfg.masters` is
 the repository**, and a fresh clone has none of them. That is correct:
 `run_build_masters.m` rebuilds all three from the stage 2 trial data in a few
 minutes, and `emg_master_sub-<N>.mat` carries every epoch's raw signal, so the
-set runs to gigabytes. Depositing them would be depositing a cache.
+set runs to gigabytes. They are in tier 3 of the data release instead.
 
-If `behaviour/` reports that a master is missing, the answer is always to run
-`run_build_masters.m`, never to copy a `.mat` file into `data/derived`.
+If `behaviour/` reports that a master is missing, point `cfg.raw` at the data
+release or run `run_build_masters.m`. Never copy a `.mat` file into
+`data/derived` for this.
 
 **Anything large, from now on.** New files over a few MB go to the deposit, not
 into git. Everything already here stays: the decision is about what gets added,
@@ -289,7 +290,7 @@ large but actively misleading to anyone who digs it out of history.
 
 **Before publication, purge them.** This rewrites every commit, so it has to
 happen before the repository is public, before the Zenodo DOI is minted and
-before the DOIs in `code/README.md` are filled in. Once anyone has cloned or
+before anyone clones it. Once anyone has cloned or
 forked it, the cost rises sharply.
 
 ```bash
@@ -320,15 +321,17 @@ history.
 
 ## The data release
 
-The repository is tier 1 of a four-tier release. The other three are
-downloads, and `config/local_paths.m` is where you point at them:
+The repository is tier 1 of a four-tier release. The other three are one BIDS
+dataset, and `config/local_paths.m` is where you point at its `derivatives`
+folder. That dataset is available from the corresponding author upon reasonable
+request. `code/README.md` gives the conditions and says where each part sits in it:
 
 | Tier | Contents | Reproduces |
 |---|---|---|
 | 1 | this folder, plus the code | the whole behavioural Results including Figure 2, Figure 5 for the left parieto-occipital cluster, and the whole trial-level cortical LMM, all on its own. Then the later stages, given tier 2 |
-| 2 | `.icatimef`, `SUBJECTS_ICS`, the STUDY files | Figures 3 and 4 exactly, Figure 5 for any other cluster, and a rebuild of the `lmm21` features. The behavioural numbers already come from tier 1 |
-| 3 | cleaned `.set` with AMICA, DIPFIT and ICLabel; the epoched EEG datasets; the per-subject `emg_master_sub-<N>.mat` and `trk_master_sub-<N>.mat` | clustering onwards, and the cycle-resolved panels of Figure 2 |
-| 4 | raw recordings in BIDS, and the stage 2 per-trial data | everything except the manual steps |
+| 2 | the STUDY files with the clustering solutions; the epoched EEG datasets; the ERSP statistics and the cycle-level files behind Figure 5 | Figures 3 and 4 exactly, Figure 5 for both parieto-occipital clusters, and the `.icatimef` files by running stage 5. The behavioural numbers already come from tier 1 |
+| 3 | cleaned `.set` with AMICA, DIPFIT and ICLabel; the master tables with the per-subject `emg_master_sub-<N>.mat` and `trk_master_sub-<N>.mat` | epoching and clustering onwards, and the cycle-resolved panels of Figure 2 |
+| 4 | raw EEG, EMG and motion recordings in BIDS; the stage 2 per-trial data; the PAM force and knee torque of six participants | the master tables, the PAM force figure, and new analyses from the raw signals |
 
 Most people want tier 2, and then they never run anything in
 `data_processing/` at all.
@@ -344,8 +347,11 @@ default.
 The per-subject masters are deposited rather than left to be rebuilt because
 the stage 2 trial data they come from also holds the EEG epochs and so is
 considerably larger. Depositing the extract is cheaper than depositing its
-source. If tier 4 is published in full, the masters become a convenience
-rather than a necessity.
+source. With the per-trial data in tier 4, they are a convenience rather than
+a necessity.
+
+The `.icatimef` files (67 GB) and the original XDF files are not shared. The
+first are computed again by stage 5, the second hold the recording dates.
 
 ## .gitignore
 

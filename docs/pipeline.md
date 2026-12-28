@@ -35,7 +35,7 @@ has to use its per-sample LSL timestamps rather than assume a rate.
 trials in one day, separated by rests of 5, 15 and 5 minutes, which is what the
 manuscript calls sessions and what gives 40 trials per pressure level and 120
 in total. The raw data is organised into `ses-S00X` recording folders, and
-`load_xdf_sessions` documents those as `ses-S001` to `ses-S003`. The two counts
+there are three to five of them per participant. The two counts
 are not the same thing and are not expected to match. The loader discovers the
 folders with `dir` rather than assuming a number, and concatenates several
 `.xdf` files within one folder, so the recording layout can vary per
@@ -53,6 +53,10 @@ six because it slices the raw array; anything downstream should read
 ---
 
 ## Stage folders under `cfg.raw`
+
+This is the full working tree. The data release holds the stage folders 5, 6
+(`6_Trials_Info_and_Epoched_data`), 7 and 9 under `derivatives/`, without the
+`.icatimef` files; see **Data release** in `code/README.md`.
 
 The code addresses these by these literal names, under whatever you set as
 `local.raw` in `config/local_paths.m`.
@@ -129,7 +133,7 @@ runs on identical input give different unmixing matrices and different
 component numbering. `SUBJECTS_ICS` stores integer component indices and is
 therefore valid only for the deposited decomposition. Re-run AMICA and then
 apply that file, and you analyse the wrong components, silently and plausibly.
-This is why the post-AMICA datasets are published rather than only the raw
+This is why the post-AMICA datasets are shared rather than only the raw
 data.
 
 **Fixed conventions across the manuscript.** All of them are defined once, in

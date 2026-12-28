@@ -68,12 +68,17 @@ addpath(fullfile(fileparts(fileparts(thisFile)), 'config'));
 cfg = kneeexo_config();
 add_code_paths(cfg);
 
-if isempty(cfg.raw)
-    error(['This reads the master tables written by run_build_masters.m. ' ...
-           'Set cfg.raw in config/local_paths.m.']);
+% Masters and the behaviour table. The rebuilt ones under cfg.raw are used
+% when they are there. Otherwise the committed copies in data/derived are, so
+% this runs on a fresh clone without a download.
+masterFiles = {'emg_master_index.mat', 'trk_master_index.mat', ...
+               'behaviour_table.mat'};
+out_path = cfg.derived;
+if ~isempty(cfg.raw) && all(cellfun(@(f) ...
+        exist(fullfile(cfg.masters, f), 'file') == 2, masterFiles))
+    out_path = cfg.masters;
 end
-
-out_path = cfg.masters;     % masters and the behaviour table
+fprintf('Master tables read from\n  %s\n', out_path);
 fig_path = cfg.figures;     % <repo>/figures, NOT inside the data tree
 if ~exist(fig_path, 'dir'), mkdir(fig_path); end
 
@@ -371,9 +376,15 @@ end
 %
 % INTERVALS. Monte Carlo. The indirect effect is a product of two
 % estimates, and products are skewed, so a symmetric interval is wrong at
-% both ends. Drawing each coefficient from the sampling distribution its
-% standard error already implies, forming the product, and taking
-% percentiles reproduces the correct shape.
+% both ends. Drawing the coefficients from their estimated sampling
+% distributions, forming the product, and taking percentiles reproduces
+% the correct shape.
+%
+% WHAT THE DRAWS ACCOUNT FOR. b1, b2 and c' come from one fitted model and
+% are drawn jointly from a multivariate normal with that model's estimated
+% fixed-effect covariance. a1, a2 come from two other models. No covariance
+% is estimated between coefficients of separately fitted models, so a1, a2
+% and the (b1, b2, c') vector are drawn independently of one another.
 %
 % A LIMIT FOR THE DISCUSSION. This estimates how much passes through the
 % mediators as measured. The effort index is integrated EMG, which is
@@ -447,10 +458,26 @@ showPath('c   total',                cT, 'rating points');
 showPath('c'' direct',               cP, 'rating points');
 
 rng(RNG_SEED,'twister');
-ind1 = (a1.est + a1.se*randn(N_MC,1)) .* (b1.est + b1.se*randn(N_MC,1));
-ind2 = (a2.est + a2.se*randn(N_MC,1)) .* (b2.est + b2.se*randn(N_MC,1));
-dirD = cP.est + cP.se*randn(N_MC,1);
+a1D = a1.est + a1.se*randn(N_MC,1);
+a2D = a2.est + a2.se*randn(N_MC,1);
+
+% Joint draw of b1, b2 and c' from the outcome model.
+[~, iB] = ismember({'M1w','M2w','Xord'}, mdlB.CoefficientNames);
+assert(all(iB > 0), 'Outcome model lacks one of M1w, M2w, Xord.');
+covB = mdlB.CoefficientCovariance(iB,iB);
+covB = (covB + covB')/2;                       % remove rounding asymmetry
+assert(max(abs(sqrt(diag(covB))' - [b1.se b2.se cP.se])) < 1e-8, ...
+    'Covariance matrix does not match the reported standard errors.');
+bD   = [b1.est b2.est cP.est] + randn(N_MC,3)*chol(covB);
+
+ind1 = a1D .* bD(:,1);
+ind2 = a2D .* bD(:,2);
+dirD = bD(:,3);
 totD = ind1 + ind2 + dirD;
+
+corB = covB ./ sqrt(diag(covB)*diag(covB)');
+fprintf(['\nOutcome-model coefficient correlations: b1,b2 %+.2f; ' ...
+         'b1,c'' %+.2f; b2,c'' %+.2f\n'], corB(1,2), corB(1,3), corB(2,3));
 
 fprintf('\n--- Indirect effects (rating points per level) ---\n');
 showMC('through effort',         ind1, '');
@@ -487,6 +514,7 @@ fprintf('Equal-step check: High contrast is %.2f times Medium (2.00 = equal)\n',
 
 med = struct('a1',a1,'a2',a2,'b1',b1,'b2',b2,'c',cT,'cPrime',cP, ...
              'ind1',ind1,'ind2',ind2,'direct',dirD,'total',totD, ...
+             'covB',covB, ...   % order: b1, b2, c'
              'nTrials',height(MD),'nSubjects',numel(medSubs));
 
 
@@ -539,6 +567,11 @@ if ~buildFromMasters
 end
 
 if buildFromMasters
+    if strcmp(out_path, cfg.derived)
+        error('run_results_behaviour:NoMasters', ...
+            ['Rebuilding the curves needs the per-subject master files, which ' ...
+             'are in the data release. Set cfg.raw in config/local_paths.m.']);
+    end
     fprintf('\nBuilding cycle curves from the per-subject masters ...\n');
     [emgCurves, emgSubs] = buildEMGCurves(out_path, keyE, T, LEVELS, ...
                                           NSAMP_EMG, FLEX_FRAC_PLOT);

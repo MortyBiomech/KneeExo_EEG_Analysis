@@ -252,7 +252,7 @@ run_lmm21          % open it and press Run
 
 `run_lmm21` uses the cached feature table in `data/derived/lmm21_features.mat`,
 so it runs on a fresh clone. Set `REBUILD_FEATURES = true` to rebuild from the
-`.icatimef` files, which needs tier 2 and a few minutes per cluster. The cache
+`.icatimef` files, which needs the output of stage 5 and a few minutes per cluster. The cache
 carries a version and a cluster list, and the entry point refuses a cache that
 does not match the configuration rather than loading it and misreading it.
 

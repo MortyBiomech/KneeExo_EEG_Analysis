@@ -27,7 +27,7 @@ function in = ensure_coupling_inputs(C, opts)
 %   Building the pairing needs EEGLAB, because it reads the urevent tables
 %   through POP_LOADSTUDY. Nothing else here does.
 %
-%   See also COUPLING_CONFIG, RUN_CROSS_CORRELATION, EPOCH_PAIRING_CHECK.
+%   See also COUPLING_CONFIG, CHECK_COUPLING_PATHS, RUN_CROSS_CORRELATION, EPOCH_PAIRING_CHECK.
 %
 %   Part of the KneeExo-EEG analysis code.
 
@@ -41,6 +41,9 @@ end
 
 in = struct('pairing', [], 'axis', [], 'trk', [], 'pow', [], 'stamp', []);
 in.stamp = coupling_stamp(C);
+
+% Everything below reads the data folders, so fail now rather than an hour in.
+check_coupling_paths(C);
 
 %% ---- the cycle axis, read from one file without loading any component ----
 firstFile = fullfile(C.paths.icatimef, sprintf('S%d.icatimef', C.subjects(1)));

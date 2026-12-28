@@ -75,10 +75,11 @@ like every other code folder.
 | | Needs nothing | Needs the data release |
 |---|---|---|
 | Figure 2, its statistics and the mediation | yes | |
-| Figure 5, left parieto-occipital cluster | yes, redraws from the committed coupling files | tier 2 to rebuild from the decompositions, or to run another cluster |
-| The trial-level cortical LMM (closing Results paragraphs) | yes, from the committed feature cache | tier 2 to rebuild the features |
+| Figure 5, left parieto-occipital cluster | yes, redraws from the committed coupling files | tier 2 for the cycle-level data of both parieto-occipital clusters; the recomputed decompositions to rebuild it or to run another cluster |
+| The trial-level cortical LMM (closing Results paragraphs) | yes, from the committed feature cache | the recomputed decompositions to rebuild the features |
 | Figures 3 and 4, the cluster ERSPs | | tier 2 |
-| Every upstream stage: import, cleaning, AMICA, clustering, precompute | | tiers 3 and 4 |
+| Epoching, clustering, precompute | | tiers 2 and 3 |
+| Import, cleaning, AMICA | | not from the shared files, see `code/README.md` |
 
 ```matlab
 % the whole behavioural Results, no download
@@ -145,9 +146,16 @@ The derived data needed to reproduce Figure 2, Figure 5 and the trial-level
 cortical LMM is committed in `data/derived/`; see
 [`data/README.md`](data/README.md) for what each file is and what wrote it.
 
-The rest is distributed in tiers, described in `code/README.md`. The raw
-recordings are not in this repository. See the Data Availability statement of
-the manuscript for their location and access conditions.
+The rest is one BIDS dataset, described tier by tier in `code/README.md`. It
+holds the raw EEG, EMG and motion recordings and, under `derivatives/`, the
+processed data. The single-trial time-frequency files (`.icatimef`, 67 GB) are
+not part of it, because `code/precompute/run_ersp_precompute.m` computes them
+again from the shared epoched datasets.
+
+This dataset is not publicly available, to protect participant privacy. It is
+available from the corresponding author upon reasonable request, for
+non-commercial research under a data-use agreement, as stated in the Data
+availability section of the manuscript.
 
 ---
 

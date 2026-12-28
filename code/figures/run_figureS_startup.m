@@ -13,7 +13,8 @@
 %   participants are drawn.
 %
 %   Data: the warped tracking error of the coupling analysis
-%   (ensure_coupling_inputs). Same computation as Figure 2 of
+%   (data/derived/tracking_error_warped.mat, from ensure_coupling_inputs).
+%   Same computation as Figure 2 of
 %   code/coupling/checks/tracking_error_within_trial.m, restyled.
 %
 %   Style follows run_figure_pam_force_angle.m and Figure 2: Arial, 6 pt
@@ -48,8 +49,14 @@ L.left = 1.35; L.bottom = 1.05; L.w = 7.05; L.h = 4.65;
 
 %% Step 1. Load
 fprintf('Step 1/3  Loading the warped tracking error ...\n');
-in  = ensure_coupling_inputs(C, 'needPower', false, ...
-    'rebuildPairing', false, 'rebuildError', false);
+% The committed copy in data/derived holds all this figure needs, so it runs
+% without the data release. Only a missing copy is built from the raw data.
+if exist(C.files.error, 'file') == 2
+    in = load(C.files.error, 'trk');
+else
+    in = ensure_coupling_inputs(C, 'needPower', false, ...
+        'rebuildPairing', false, 'rebuildError', false);
+end
 trk = in.trk;
 nS  = numel(trk);
 
