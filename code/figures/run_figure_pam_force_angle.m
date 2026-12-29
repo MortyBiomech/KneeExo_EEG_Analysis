@@ -29,8 +29,8 @@
 %  sample, so the mean loop reaches the axis limits.
 %    angle   the stored angle, sign as recorded, mapped linearly so that
 %            the mean per-cycle minimum is -1 and the mean per-cycle
-%            maximum is 0. -1 is therefore peak flexion and 0 full
-%            extension, where the force is zero.
+%            maximum is 0. -1 is therefore peak flexion and 0 peak
+%            extension, the least-flexed angle each participant reached.
 %    force   divided by the mean per-cycle peak force at the highest
 %            pressure, so the High loop peaks at 1.
 %
@@ -215,7 +215,9 @@ end
 hF = plot(ax1, nan, nan, '-',  'Color',[0.4 0.4 0.4], 'LineWidth',1.5);
 hE = plot(ax1, nan, nan, '--', 'Color',[0.4 0.4 0.4], 'LineWidth',1.5);
 
-axisTitles(ax1, 'Knee angle (normalized, -1 peak flexion, 0 full extension)', ...
+minusSign = char(8722);              % true minus, not a hyphen
+set(ax1,'XTickLabel',strrep(compose('%g', get(ax1,'XTick')), '-', minusSign));
+axisTitles(ax1, ['Knee angle (normalized, ' minusSign '1 peak flexion, 0 peak extension)'], ...
                 'PAM force (normalized to participant peak at High)', S);
 lg = legend(ax1,[h hF hE],[condNames {'Flexion','Extension'}],'Location','northeast');
 set(lg,'Box','off','FontName',S.font,'FontSize',S.fsTick);
@@ -236,6 +238,8 @@ letterAt(fig, (L.left+L.wLoop+L.gap-1.10)/figW,   yLet, 'b', S);
 
 if ~exist(cfg.figures,'dir'), mkdir(cfg.figures); end
 apply_nc_figure_style(fig);   % NC minimums: Arial, text >= 5 pt, lines >= 1 pt
+p = ersp_params();
+set_tick_length_mm(fig, p.plot.tickLengthMM);   % same tick length as Figure 5
 exportgraphics(fig, fullfile(cfg.figures,[opt.outName '.pdf']), ...
     'ContentType','vector','BackgroundColor','white');
 exportgraphics(fig, fullfile(cfg.figures,[opt.outName '.png']), ...
