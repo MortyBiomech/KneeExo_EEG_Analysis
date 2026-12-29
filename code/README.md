@@ -227,7 +227,7 @@ predictable:
 - No `cd`, no file pickers, no dialogs, except at the two manual steps below.
 
 Two participant lists exist on purpose. `cfg.subjects` is 5 to 18, the group analysis.
-Participants 1 to 4 lost most of their EEG recording and are excluded for that reason.
+Numbers 1 to 4 were pilot tests of the LSL streams and the hardware and are not part of the study.
 `cfg.subjectsEMG` additionally drops sub-10, which has no usable EMG.
 
 Frequency bands are defined once, in `cfg.bands`: theta 4 to 8, alpha and mu 8 to 14, beta

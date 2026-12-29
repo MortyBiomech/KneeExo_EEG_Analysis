@@ -194,9 +194,10 @@ If you use this code, please cite the manuscript and this repository; see
   that earlier answers stay recoverable. Analyses not reported in the
   manuscript are not included.
 - **Fourteen participants, numbered `sub-5` to `sub-18`.** The numbering starts
-  at 5 because participants 1 to 4 were preliminary and lost most of their EEG
-  recording; they are not part of the study and are not mentioned in the
-  manuscript. The highest number being 18 is not a participant count.
+  at 5 because numbers 1 to 4 were pilot tests. They checked that every stream
+  was connected to LSL, that the hardware worked, and that the recordings did
+  not interfere with each other. They are not part of the study.
+  The highest number being 18 is not a participant count.
   `cfg.subjects` carries that list of 14. `cfg.subjectsEMG` additionally drops
   sub-10, which has no usable EMG, so every analysis involving the effort index
   rests on 13. Each script states which list it uses, and the two are not

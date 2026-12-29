@@ -112,7 +112,7 @@ building flexion-to-flexion cycles. Always handle both.
 
 **Participant exclusions are per-analysis and are not interchangeable.** Two
 lists exist on purpose and both come from `cfg`. `cfg.subjects` is 5 to 18, the
-group analysis; participants 1 to 4 lost most of their EEG recording.
+group analysis; numbers 1 to 4 were pilot tests of the setup.
 `cfg.subjectsEMG` additionally drops sub-10, which has no usable EMG. Use
 `cfg.subjectsEMG` in analyses and never in the builders: sub-10 is kept in the
 masters with `SignalHasVariance = false`, so the exclusion stays visible and

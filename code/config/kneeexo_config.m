@@ -140,10 +140,9 @@ function cfg = kneeexo_config()
 
 
     %% Participants
-    % The group analysis runs on 5 to 18. Participants 1 to 4 lost most of
-    % their EEG recording and were excluded for that reason, not because of
-    % anything found in the data. The preprocessing entry points can still be
-    % pointed at them if the surviving segments are ever needed.
+    % The group analysis runs on 5 to 18. Numbers 1 to 4 were pilot
+    % tests that checked the LSL streams, the hardware and interference
+    % between the recordings. They are not part of the study.
     cfg.subjects    = 5:18;
     cfg.subjectsEMG = [5:9, 11:18];   % sub-10 has no usable EMG
     cfg.subjectsForce = [11 12 15 16 17 18]; % load cell worn by six of the fourteen
