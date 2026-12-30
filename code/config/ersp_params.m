@@ -70,19 +70,9 @@ function p = ersp_params()
 % Significance level, used for BOTH the cluster-forming decision and the
 % masks drawn on the difference plots.
 %
-% !!! THIS DOES NOT MATCH THE PUBLISHED FIGURES !!!
-%
-% In the original, Alpha was set to 0.05 at the top of the plotting
-% function and then reassigned to 0.01 three separate times inside the
-% cluster loop, with a comment warning that it was "hard coded in places".
-% 0.01 is therefore the value that was in force for every figure in the
-% paper, and 0.05 below is NOT it.
-%
-% build_stats_study passes this straight through as fieldtripalpha, so
-% every *_ersp_qc_results.mat produced with the value below was computed at
-% a different threshold than the published figures. Decide which one the
-% manuscript reports, set it here, and regenerate. Whichever you pick, state
-% it once in the Methods and never override it anywhere else.
+% 0.05 is the level the manuscript reports. build_stats_study passes it
+% straight through as fieldtripalpha, so every *_ersp_qc_results.mat uses
+% it. Set it here only and never override it anywhere else.
     p.stats.alpha = 0.05;
 % DOCUMENTATION ONLY -- no code reads this field, so changing it changes
 % nothing. Each cluster is already reduced to one IC per subject UPSTREAM

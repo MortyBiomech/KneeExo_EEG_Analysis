@@ -111,7 +111,7 @@ function bemobil_config = bemobil_settings(data_path)
     % See Klug & Gramann (2021) for an investigation of filter effect on AMICA -> 1.25 Hz should be a good compromise if you
     % don't know how much movement exists, otherwise even higher may be good, up to 2Hz, and you need to subtract 0.25 to
     % obtain the correct cutoff value for a filter order of 1650
-    bemobil_config.filter_lowCutoffFreqAMICA = 1.5; % 1.5 is 1.25Hz cutoff with 1650 filter order!
+    bemobil_config.filter_lowCutoffFreqAMICA = 1.5; % with filter order 1650 at our 500 Hz sampling rate the cutoff is 1 Hz (it would be 1.25 Hz at 250 Hz)
     bemobil_config.filter_AMICA_highPassOrder = 1650; % was used by Klug & Gramann (2020)
     bemobil_config.filter_highCutoffFreqAMICA = []; % not recommended
     bemobil_config.filter_AMICA_lowPassOrder = []; 

@@ -286,36 +286,10 @@ of about 69 MB compressed. Note that `All_scores_trackErr.mat` holds the
 corrupted `meanScores` and `stdScores` described above, so it is not merely
 large but actively misleading to anyone who digs it out of history.
 
-**Before publication, purge them.** This rewrites every commit, so it has to
-happen before the repository is public, before the Zenodo DOI is minted and
-before anyone clones it. Once anyone has cloned or
-forked it, the cost rises sharply.
-
-```bash
-pip install git-filter-repo
-git clone --mirror https://github.com/MortyBiomech/KneeExo_EEG_Analysis purge.git
-cd purge.git
-
-git filter-repo \
-  --path data/derived/Subjects_Tracking_Error.mat \
-  --path data/derived/All_scores_trackErr.mat \
-  --path data/derived/Subjects_Force_Angle.mat \
-  --path data/derived/Subjects_Force_Angle_warped.mat \
-  --path data/derived/EEG_features_wholeBrain.mat \
-  --invert-paths
-
-git push --force --mirror https://github.com/MortyBiomech/KneeExo_EEG_Analysis
-```
-
-Check the result with `git count-objects -vH` before pushing; expect the clone
-to fall to roughly 10 MB. Everyone with an existing clone must re-clone
-afterwards, because every commit hash changes. Add
-`data/derived/tracking_error_warped.mat` to that list as well if you decide the
-one large committed file should live in the deposit instead.
-
-Do not use `git gc` or `git prune` for this. They only drop unreachable
-objects, and these blobs are reachable from commits that are still in the
-history.
+**They stay in the history.** The repository is public and release `v1.0.0` is
+archived on Zenodo, so removing them would change every commit hash that the
+archive and existing clones refer to. Do not use these old files. The current
+data are the ones in `data/derived/`.
 
 ## The data release
 

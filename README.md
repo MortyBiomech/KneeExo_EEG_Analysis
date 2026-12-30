@@ -29,8 +29,9 @@ Three streams were recorded and synchronised through the Lab Streaming Layer.
 online to FCz), surface EMG of four right-leg muscles (Trigno Avanti, 2000 Hz),
 and an experiment stream carrying knee angle from a rotary encoder at the
 hinge, the auditory cues, and each trial's pressure level and reported score.
-PAM force was recorded from a load cell in six participants only, and the
-manuscript does not report force. The experiment stream has no fixed sample
+PAM force was recorded from a load cell in six participants only. The
+manuscript reports it in a supplementary figure, drawn by
+`code/figures/run_figure_pam_force_angle.m`. The experiment stream has no fixed sample
 rate, because samples were pushed as they became available, so aligning it
 rests on its per-sample LSL timestamps.
 
