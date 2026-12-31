@@ -11,7 +11,7 @@
 %   by the once-per-cycle component.
 %
 %   Data: <cfg.figures>/Figure5/timelock/timelock_results.mat, written by
-%   run_figure5_timelock.m (field R.<cluster>.H): trial-first waveforms
+%   run_figure5_timelock.m, or its committed copy in data/derived/Figure5 (field R.<cluster>.H): trial-first waveforms
 %   (cycles within trial, trials within condition, conditions weighted
 %   equally), the same averaging as the temporal-alignment analysis.
 %   Nothing is recomputed here. CLUSTER selects the cluster sample.
@@ -57,7 +57,7 @@ end
 
 %% Step 1. Load the trial-first harmonics of run_figure5_timelock
 fprintf('Step 1/3  Loading the time-locking results ...\n');
-resFile = fullfile(cfg.figures, 'Figure5', 'timelock', 'timelock_results.mat');
+resFile = figure5_result_file(cfg, 'timelock_results.mat');
 R = load(resFile, 'R'); R = R.R;
 clName = CLUSTER;
 if isempty(clName), clName = 'Left_Parieto_Occipital'; else, OUT_NAME = [OUT_NAME '_' CLUSTER]; end

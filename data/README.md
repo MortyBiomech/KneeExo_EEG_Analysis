@@ -11,7 +11,7 @@ output the code writes, and neither belongs in the repository.
 
 ```
 data/
-└── derived/                                    tracked in git, about 66 MB
+└── derived/                                    tracked in git, about 68 MB
     ├── Events/                                                         23 MB
     │   └── sub-<N>/
     │       ├── events_with_FlxExt.txt          the event table add_events imports
@@ -30,6 +30,7 @@ data/
     ├── epoch_pairing_map.mat                   EEG epoch to experiment epoch  0.4 MB
     ├── tracking_error_warped.mat               error on the EEG cycle axis   20.2 MB
     ├── figure5_coupling_Left_Parieto_Occipital.mat   result of an archived analysis  0.5 MB
+    ├── Figure5/                                three result files behind Figure 5  1.7 MB
     └── lmm21_features.mat                      the 21 trial-level features  0.4 MB
 ```
 
@@ -89,16 +90,17 @@ It must also come from the same clustering as the `.study` files in
 `p.roiStudyFiles`. A stale copy is the single easiest way to get quietly wrong
 results in stage 6.
 
-## The eight committed outputs
+## The eleven committed outputs
 
-Eight files here are outputs, and they are committed anyway. Together they mean
-that two whole analyses run on a fresh clone with nothing downloaded, and that Figure 5
-can be rebuilt without repeating the matching of the two data streams:
+Eleven files here are outputs, and they are committed anyway. Together they mean
+that two whole analyses and Figure 5 run on a fresh clone with nothing downloaded, and that
+the Figure 5 results can be rebuilt without repeating the matching of the two data streams:
 
 | Committed for | Files | Lets you run |
 |---|---|---|
 | behaviour | `emg_master_index.mat`, `trk_master_index.mat`, `behaviour_table.mat`, `figure2_precomputed.mat` | `behaviour/run_results_behaviour.m`, so every behavioural number, every statistic, the whole mediation and all of Figure 2 |
 | the EEG to experiment match | `epoch_pairing_map.mat`, `tracking_error_warped.mat` | `figures/run_figureS_startup.m` on its own. `figures/run_figure5.m` and `lmm21/` also read them, together with the `.icatimef` files |
+| Figure 5 | `Figure5/figure5_results.mat`, `Figure5/timelock_results.mat`, `Figure5/timelock_cycleshift_null.mat` | `figures/run_figure5_paper.m` and `figures/run_figureS_speed_harmonics.m` |
 | an archived analysis | `figure5_coupling_Left_Parieto_Occipital.mat` | nothing in the paper, see below |
 | the trial-level LMM | `lmm21_features.mat` | `lmm21/run_lmm21.m`, so the cluster tests, the 21 intervals and the sensitivity grid all run |
 
@@ -142,11 +144,19 @@ the one place this folder breaks its own size rule; see **Anything large**
 below. It is rebuilt automatically if the cached error sits on a different
 cycle axis from the EEG.
 
+**`Figure5/`**
+The results of `run_figure5.m`, `run_figure5_timelock.m` and
+`run_figure5_timelock_cycleshift.m`: each participant's mean cycle waveforms, the
+correlations and lags, and the random-shift distributions. They hold averages per
+participant and no single trials. The scripts use your own results in
+`figures/Figure5` first and these copies otherwise. Update the copies when you
+rerun the three scripts.
+
 **`figure5_coupling_Left_Parieto_Occipital.mat`**
 The stored result of an earlier cross-correlation of parieto-occipital power and
 tracking error. The analysis is not in the paper and its code is in
 `code/archive/coupling/`. **It is not the data behind Figure 5**, which is in
-`derivatives/repository_files` of the shared dataset. No current script reads
+`Figure5/`. No current script reads
 this file.
 
 **`lmm21_features.mat`**
@@ -218,7 +228,7 @@ release or run `run_build_masters.m`. Never copy a `.mat` file into
 into git. Everything already here stays: the decision is about what gets added,
 not a cleanup of what is committed.
 
-`data/derived/` is about **66 MB**, which is past what that rule intends and
+`data/derived/` is about **68 MB**, which is past what that rule intends and
 worth knowing before you add to it. It breaks down as roughly 23 MB of
 `Events/`, 20 MB of `brain_ic_selection/` of which 19 MB is PNGs, and 20.2 MB
 in `tracking_error_warped.mat` alone. The first two are the audit trail for the
@@ -300,8 +310,8 @@ request. `code/README.md` gives the conditions and says where each part sits in 
 
 | Tier | Contents | Reproduces |
 |---|---|---|
-| 1 | this folder, plus the code | the whole behavioural Results including Figure 2, and the whole trial-level cortical LMM, all on its own. Then the later stages, given tier 2 |
-| 2 | the STUDY files with the clustering solutions; the epoched EEG datasets; the ERSP statistics and the cycle-level files behind Figure 5 | Figures 3, 4 and 5 exactly, and the `.icatimef` files by running stage 5. The behavioural numbers already come from tier 1 |
+| 1 | this folder, plus the code | the whole behavioural Results including Figure 2, Figure 5, and the whole trial-level cortical LMM, all on its own. Then the later stages, given tier 2 |
+| 2 | the STUDY files with the clustering solutions; the epoched EEG datasets; the ERSP statistics and the cycle-level files behind Figure 5 | Figures 3 and 4 exactly, and the `.icatimef` files by running stage 5. The behavioural numbers already come from tier 1 |
 | 3 | cleaned `.set` with AMICA, DIPFIT and ICLabel; the master tables with the per-subject `emg_master_sub-<N>.mat` and `trk_master_sub-<N>.mat` | epoching and clustering onwards, and the cycle-resolved panels of Figure 2 |
 | 4 | raw EEG, EMG and motion recordings in BIDS; the stage 2 per-trial data; the PAM force and knee torque of six participants | the master tables, the PAM force figure, and new analyses from the raw signals |
 

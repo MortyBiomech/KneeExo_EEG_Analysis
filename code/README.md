@@ -34,20 +34,21 @@ of that name at any depth and silently excludes `code/figures/` as well.
 
 ## Quick start
 
-**To reproduce Figures 3, 4 and 5** you need tier 2 of the data release and nothing else.
-Set it up as described under **Data release**, open `figures/run_figure3.m`,
-`figures/run_figure4.m` or `figures/run_figure5_paper.m`, press Run, and the script puts
+**To reproduce Figures 3 and 4** you need tier 2 of the data release and nothing else.
+Set it up as described under **Data release**, open `figures/run_figure3.m` or
+`figures/run_figure4.m`, press Run, and the script puts
 itself on the path. No preprocessing, no AMICA, no clustering.
 
-**Two analyses need nothing at all**, because their inputs are committed in
+**Three analyses need nothing at all**, because their inputs are committed in
 `data/derived/`:
 
 | Run this | Produces | Reads |
 |---|---|---|
 | `behaviour/run_results_behaviour.m` | Figure 2, its statistics, the mediation | four small tables |
 | `lmm21/run_lmm21.m` | the closing Results paragraphs and the supplementary tables | the cached feature table |
+| `figures/run_figure5_paper.m` | Figure 5, `figureS_speed_error` and `figureS_po_timelock` | the three result files in `data/derived/Figure5` |
 
-Both can rebuild their inputs instead. The feature table needs the `.icatimef` files from
+All three can rebuild their inputs instead. The feature table and the Figure 5 results need the `.icatimef` files from
 stage 5, and the behaviour tables need the per-trial data in tier 4.
 
 **To re-run the whole chain**, work down the stage table in order. Budget several hours per
@@ -133,7 +134,7 @@ the chain:
 | L1 | Does trial-level cortical band power predict the rating? | `lmm21/run_lmm21.m` | `.icatimef` (stage 5), `behaviour_table.mat` (B1), `SUBJECTS_ICS`, `epoch_pairing_map.mat` (C1) | `lmm21_features.mat`, the cluster tests, the 21 intervals, the sensitivity grid, two LaTeX tables | [`lmm21/README.md`](lmm21/README.md) |
 
 **Figure 5** has four steps in `figures/`, run in this order. The results of the first three
-are in tier 2, so the last one is enough to redraw the figure.
+are committed in `data/derived/Figure5`, so the last one is enough to redraw the figure.
 
 | Entry point | Does |
 |---|---|
@@ -287,8 +288,8 @@ datasets are shared rather than only the raw data.
 
 | Tier | Contents | Where | Reproduces |
 |---|---|---|---|
-| 1 | code, event tables, encoder events, component selection, the three behaviour tables, the precomputed Figure 2 curves, the epoch pairing, the warped tracking error and the `lmm21` feature cache | this repository | the later stages given tier 2, and on its own the whole behavioural Results including Figure 2, and the whole trial-level cortical LMM |
-| 2 | the STUDY files with the clustering solutions, the epoched EEG datasets, and `repository_files`: the ERSP statistics of the eight clusters, the band p-value family and the cycle-level files behind Figure 5 | `derivatives/7_STUDY`, `derivatives/5_single-subject-EEG-analysis/Epoched_data`, `derivatives/repository_files` | Figures 3, 4 and 5 exactly, and the `.icatimef` files by running stage 5 |
+| 1 | code, event tables, encoder events, component selection, the three behaviour tables, the precomputed Figure 2 curves, the epoch pairing, the warped tracking error, the Figure 5 results and the `lmm21` feature cache | this repository | the later stages given tier 2, and on its own the whole behavioural Results including Figure 2, Figure 5, and the whole trial-level cortical LMM |
+| 2 | the STUDY files with the clustering solutions, the epoched EEG datasets, and `repository_files`: the ERSP statistics of the eight clusters, the band p-value family and the cycle-level files behind Figure 5 | `derivatives/7_STUDY`, `derivatives/5_single-subject-EEG-analysis/Epoched_data`, `derivatives/repository_files` | Figures 3 and 4 exactly, and the `.icatimef` files by running stage 5 |
 | 3 | `sub-N_cleaned_with_ICA.set` with AMICA weights, DIPFIT and ICLabel, and the master tables with the per-subject files | `derivatives/5_single-subject-EEG-analysis`, `derivatives/7_Master_Tables` | epoching and clustering onwards, and the cycle-resolved panels of Figure 2 |
 | 4 | raw EEG, EMG and motion recordings in BIDS, the stage 2 per-trial data (`Trials_Info.mat`, `Epochs_FlextoFlex_based.mat`), and the PAM force and knee torque of six participants | `sub-05` to `sub-18`, `derivatives/6_Trials_Info_and_Epoched_data`, `derivatives/9_EXP_Analysis` | the master tables, the PAM force figure, and new analyses from the raw signals |
 

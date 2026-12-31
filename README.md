@@ -1,4 +1,4 @@
-# Cortical and neuromuscular correlates of graded physical demand in human-exoskeleton interaction
+# Sensorimotor cortex reflects human-exoskeleton interaction level
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22851769.svg)](https://doi.org/10.5281/zenodo.22851769)
 
 Analysis code for the KneeExo-EEG mobile brain/body imaging (MoBI) study.
@@ -78,7 +78,7 @@ like every other code folder.
 | Figure 2, its statistics and the mediation | yes | |
 | The trial-level cortical LMM (closing Results paragraphs) | yes, from the committed feature cache | the recomputed decompositions to rebuild the features |
 | Figures 3 and 4, the cluster ERSPs | | tier 2 |
-| Figure 5, parieto-occipital power against knee speed and tracking error | | tier 2 |
+| Figure 5, parieto-occipital power against knee speed and tracking error | yes, from the committed results | the recomputed decompositions to rebuild those results |
 | Epoching, clustering, precompute | | tiers 2 and 3 |
 | Import, cleaning, AMICA | | not from the shared files, see `code/README.md` |
 
@@ -143,7 +143,7 @@ git submodule update --init
 
 ## Data availability
 
-The derived data needed to reproduce Figure 2 and the trial-level cortical LMM is committed in `data/derived/`; see
+The derived data needed to reproduce Figure 2, Figure 5 and the trial-level cortical LMM is committed in `data/derived/`; see
 [`data/README.md`](data/README.md) for what each file is and what wrote it.
 
 The rest is one BIDS dataset, described tier by tier in `code/README.md`. It

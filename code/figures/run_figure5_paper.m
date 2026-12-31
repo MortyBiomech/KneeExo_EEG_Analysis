@@ -24,7 +24,8 @@
 %     b  Per-participant theta lag behind knee speed and behind tracking
 %        error, with the circular mean and its 95 % bootstrap interval.
 %
-%   Inputs (run these first, or copy them from the shared data)
+%   Inputs. Committed copies are in data/derived/Figure5, so this script runs
+%   on a fresh clone. Your own results in figures/Figure5 are used first:
 %     run_figure5.m                     figures/Figure5/figure5_results.mat
 %     run_figure5_timelock.m            figures/Figure5/timelock/timelock_results.mat
 %     run_figure5_timelock_cycleshift.m figures/Figure5/timelock/timelock_cycleshift_null.mat
@@ -56,9 +57,10 @@ N_SHIFT  = 20000;            % null ranges of figureS_po_timelock (as run_figure
 RNG_SEED = 2026;
 
 figDir = fullfile(cfg.figures, 'Figure5');
+if ~isfolder(figDir), mkdir(figDir); end
 fprintf('Step 1/4  Loading results ...\n');
-F5 = load(fullfile(figDir, 'figure5_results.mat'), 'x', 'xEdge');
-TL = load(fullfile(figDir, 'timelock', 'timelock_results.mat'), 'R', 'xu', 'lags');
+F5 = load(figure5_result_file(cfg, 'figure5_results.mat'), 'x', 'xEdge');
+TL = load(figure5_result_file(cfg, 'timelock_results.mat'), 'R', 'xu', 'lags');
 RC = TL.R.(CLUSTER);
 U  = RC.U;
 xu = [TL.xu, 100];                                  % close the cycle
@@ -79,7 +81,7 @@ colT = [0.29 0.25 0.63]; colA = [0.07 0.53 0.06];
 %      95 % range of the group mean under the single-cycle shift null,
 %      Holm p (run_figure5_timelock_cycleshift.m, not rerun here)
 fprintf('Step 2/4  Figure 5 ...\n');
-CS = load(fullfile(figDir, 'timelock', 'timelock_cycleshift_null.mat'), 'res', 'H');
+CS = load(figure5_result_file(cfg, 'timelock_cycleshift_null.mat'), 'res', 'H');
 L.W = 180;
 L.yTick = 5; L.xTick = 3; L.labRow = 4;
 L.yGap  = p.plot.yLabelGapMM; L.xGap = p.plot.xLabelGapMM;

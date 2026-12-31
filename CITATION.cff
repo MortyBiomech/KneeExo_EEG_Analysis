@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 title: >-
-  Analysis code for "Cortical and neuromuscular correlates of graded physical
-  demand in human-exoskeleton interaction"
+  Analysis code for "Sensorimotor cortex reflects human-exoskeleton interaction
+  level"
 message: If you use this software, please cite both the software and the paper.
 type: software
 abstract: >-
@@ -23,7 +23,7 @@ abstract: >-
   error across the movement cycle, and a
   trial-level linear mixed model testing whether cortical band power explains
   perceived difficulty beyond effort and task performance. The derived data
-  committed alongside the code reproduces the behavioural results
+  committed alongside the code reproduces the behavioural results, Figure 5
   and the mixed model on a fresh clone with nothing downloaded. Written in
   MATLAB, building on EEGLAB and the BeMoBIL pipeline. It accompanies a
   manuscript in preparation.
